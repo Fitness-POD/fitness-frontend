@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import axios from "axios";
 import "./App.css";
+import CommandCenter from "./commandCenter/CommandCenter.jsx";
+import DietPage from "./pages/DietPage.jsx";
+import NutritionPage from "./pages/NutritionPage.jsx";
+import OrderPage from "./pages/OrderPage.jsx";
+import MyOrdersPage from "./pages/MyOrdersPage.jsx";
 
 function App() {
   const genderOptions = ["male", "female"];
@@ -53,7 +58,7 @@ function App() {
   const [chatMessages, setChatMessages] = useState([
     {
       role: "assistant",
-      text: "Hi! I am AIsha. Ask me anything about workouts, diet plans, or your fitness goals.",
+      text: "Hi! I am FitBuddy AI. Ask me anything about workouts, diet plans, or your fitness goals.",
     },
   ]);
 
@@ -122,7 +127,7 @@ function App() {
     setChatMessages([
       {
         role: "assistant",
-        text: "Hi! I am AIsha. Ask me anything about workouts, diet plans, or your fitness goals.",
+        text: "Hi! I am FitBuddy AI. Ask me anything about workouts, diet plans, or your fitness goals.",
       },
     ]);
   };
@@ -279,7 +284,7 @@ function App() {
     } finally { setNutritionLoading(false); }
   };
 
-  const extractAIshaText = (answer) => {
+  const extractFitBuddyText = (answer) => {
     if (typeof answer === "string") return answer.trim();
     if (Array.isArray(answer)) return answer.map((item) => String(item)).join("\n").trim();
     if (answer && typeof answer === "object") {
@@ -370,7 +375,7 @@ function App() {
     );
   };
 
-  const askAIsha = async (e) => {
+  const askFitBuddy = async (e) => {
     e.preventDefault();
     const query = chatInput.trim();
     if (query.length < 2 || chatLoading) return;
@@ -382,7 +387,7 @@ function App() {
 
     try {
       const { data } = await axios.post(`${apiBaseUrl}/api/fitness-talk/ask`, { query });
-      const answer = extractAIshaText(data?.answer) || "I could not generate a response. Please try again.";
+      const answer = extractFitBuddyText(data?.answer) || "I could not generate a response. Please try again.";
       setChatMessages((prev) => [...prev, { role: "assistant", text: answer }]);
     } catch (err) {
       const fallback =
@@ -424,7 +429,22 @@ function App() {
     );
   };
 
+  const dailyStats = [
+    { id: "streak", emoji: "🔥", value: "8", unit: "day", label: "Streak", accent: "linear-gradient(135deg, #ff6b6b, #ff8e53)" },
+    { id: "calories", emoji: "💪", value: "540", unit: "kcal", label: "Burned", accent: "linear-gradient(135deg, #f5576c, #f093fb)" },
+    { id: "protein", emoji: "🥩", value: "120", unit: "g", label: "Protein", accent: "linear-gradient(135deg, #fa709a, #fee140)" },
+    { id: "water", emoji: "💧", value: "3.2", unit: "L", label: "Water", accent: "linear-gradient(135deg, #4facfe, #00f2fe)" },
+    { id: "workout", emoji: "⏱", value: "45", unit: "min", label: "Workout", accent: "linear-gradient(135deg, #667eea, #764ba2)" },
+    { id: "sleep", emoji: "😴", value: "82", unit: "/100", label: "Sleep Score", accent: "linear-gradient(135deg, #5ee7df, #b490ca)" },
+    { id: "recovery", emoji: "🌿", value: "91", unit: "%", label: "Recovery", accent: "linear-gradient(135deg, #43e97b, #38f9d7)" },
+  ];
+
   const navCards = [
+    {
+      id: "command-center", icon: (
+        <svg viewBox="0 0 48 48" fill="none"><path d="M24 4v8M24 36v8M4 24h8M36 24h8M10 10l5.5 5.5M32.5 32.5L38 38M10 38l5.5-5.5M32.5 15.5L38 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><circle cx="24" cy="24" r="8" stroke="currentColor" strokeWidth="2" /><circle cx="24" cy="24" r="3" fill="currentColor" /></svg>
+      ), title: "Command Center", desc: "Workouts, activity, habits & gamification — all in one place", gradient: "linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #f97316 100%)",
+    },
     {
       id: "diet", icon: (
         <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" stroke="currentColor" strokeWidth="2" /><path d="M16 32c0-6 4-14 8-14s8 8 8 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><path d="M24 18V10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><path d="M20 14l4-4 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -480,6 +500,31 @@ function App() {
             <p className="home-subtitle">AI-powered diet planning, real-time nutrition analysis, and healthy meal delivery — all in one place.</p>
           </div>
 
+          <div className="daily-stats-strip">
+            <div className="daily-stats-strip-header">
+              <span className="daily-stats-title">Today&apos;s Snapshot</span>
+              <span className="daily-stats-date">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</span>
+            </div>
+            <div className="daily-stats-track">
+              {dailyStats.map((stat, idx) => (
+                <div
+                  key={stat.id}
+                  className="daily-stat-chip"
+                  style={{ "--chip-delay": `${idx * 0.06}s`, "--chip-accent": stat.accent }}
+                >
+                  <span className="daily-stat-emoji" aria-hidden="true">{stat.emoji}</span>
+                  <div className="daily-stat-meta">
+                    <span className="daily-stat-value">
+                      {stat.value}
+                      <span className="daily-stat-unit">{stat.unit}</span>
+                    </span>
+                    <span className="daily-stat-label">{stat.label}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className={`home-cards-grid ${pageTransition ? "fade-out" : "fade-in"}`}>
             {navCards.map((card, idx) => (
               <button key={card.id} className="home-nav-card" onClick={() => navigate(card.id)} style={{ '--card-delay': `${idx * 0.1}s`, '--card-gradient': card.gradient }}>
@@ -504,8 +549,8 @@ function App() {
         </main>
 
         <div className="chatbot-fab">
-        <div className="chatbot-fab-label">Fitness talk with AIsha</div>
-          <button className="chatbot-fab-btn" aria-label="Chat with Isha" onClick={() => navigate("chatbot")}>
+        <div className="chatbot-fab-label">Chat with FitBuddy AI</div>
+          <button className="chatbot-fab-btn" aria-label="Chat with FitBuddy AI" onClick={() => navigate("chatbot")}>
             <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="32" cy="32" r="32" fill="#2979FF" />
               <path d="M17 28c0-7.18 6.72-13 15-13s15 5.82 15 13-6.72 13-15 13c-1.72 0-3.37-.22-4.9-.63L21 44v-7.34C18.46 34.36 17 31.34 17 28z" fill="#fff" />
@@ -521,6 +566,37 @@ function App() {
     );
   }
 
+  if (token && currentPage === "command-center") {
+    return (
+      <CommandCenter
+        token={token}
+        onBack={() => navigate("home")}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  if (token && currentPage === "diet") {
+    return (
+      <DietPage token={token} onBack={() => navigate("home")} onLogout={handleLogout} />
+    );
+  }
+  if (token && currentPage === "nutrition") {
+    return (
+      <NutritionPage token={token} onBack={() => navigate("home")} onLogout={handleLogout} />
+    );
+  }
+  if (token && currentPage === "order") {
+    return (
+      <OrderPage token={token} onBack={() => navigate("home")} onLogout={handleLogout} />
+    );
+  }
+  if (token && currentPage === "orders") {
+    return (
+      <MyOrdersPage token={token} onBack={() => navigate("home")} onLogout={handleLogout} />
+    );
+  }
+
   if (token && currentPage === "chatbot") {
     return (
       <div className="inner-page chatbot-page">
@@ -531,7 +607,7 @@ function App() {
               <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
             <div className="inner-brand">
-              <span className="inner-brand-name">AIsha Assistant</span>
+              <span className="inner-brand-name">FitBuddy AI</span>
             </div>
           </div>
           <button className="logout-btn-inner" onClick={handleLogout}>Logout</button>
@@ -540,7 +616,7 @@ function App() {
         <main className="inner-main chatbot-main">
           <div className="chatbot-window">
             <div className="chatbot-window-header">
-              <h2>Fitness Talk with AIsha</h2>
+              <h2>Chat with FitBuddy AI</h2>
               <p>Your personal fitness and nutrition assistant</p>
             </div>
 
@@ -554,16 +630,16 @@ function App() {
               ))}
               {chatLoading && (
                 <div className="chat-row assistant">
-                  <div className="chat-bubble typing">AIsha is thinking...</div>
+                  <div className="chat-bubble typing">FitBuddy AI is thinking...</div>
                 </div>
               )}
             </div>
 
-            <form className="chatbot-input-bar" onSubmit={askAIsha}>
+            <form className="chatbot-input-bar" onSubmit={askFitBuddy}>
               <input
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                placeholder="Ask AIsha anything about your fitness journey..."
+                placeholder="Ask FitBuddy AI anything about your fitness journey..."
               />
               <button type="submit" disabled={chatLoading || chatInput.trim().length < 2}>
                 {chatLoading ? "Sending..." : "Send"}
@@ -941,8 +1017,8 @@ function App() {
         <main className="inner-main">{pageContent}</main>
 
         <div className="chatbot-fab">
-        <div className="chatbot-fab-label">Fitness talk with AIsha</div>
-          <button className="chatbot-fab-btn" aria-label="Chat with Isha" onClick={() => navigate("chatbot")}>
+        <div className="chatbot-fab-label">Chat with FitBuddy AI</div>
+          <button className="chatbot-fab-btn" aria-label="Chat with FitBuddy AI" onClick={() => navigate("chatbot")}>
             <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="32" cy="32" r="32" fill="#2979FF" />
               <path d="M17 28c0-7.18 6.72-13 15-13s15 5.82 15 13-6.72 13-15 13c-1.72 0-3.37-.22-4.9-.63L21 44v-7.34C18.46 34.36 17 31.34 17 28z" fill="#fff" />
