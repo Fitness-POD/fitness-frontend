@@ -4,7 +4,7 @@ import { orderApi } from "../api/order.js";
 import PageShell, { useToast } from "../commandCenter/PageShell.jsx";
 import { Section, Icon, Empty, Pill } from "../commandCenter/components/Primitives.jsx";
 
-export const OrderPage = ({ token, onBack, onLogout }) => {
+export const OrderPage = ({ token, onBack, onLogout, embedded = false }) => {
   const { toast, notify } = useToast();
   const client = useMemo(() => createApiClient(() => token), [token]);
   const order = useMemo(() => orderApi(client), [client]);
@@ -90,8 +90,9 @@ export const OrderPage = ({ token, onBack, onLogout }) => {
       subtitle="Restaurants · menus · checkout"
       emoji="🍱"
       brandGradient="linear-gradient(135deg, #4facfe, #00f2fe, #06b6d4)"
-      onBack={onBack}
-      onLogout={onLogout}
+      onBack={embedded ? undefined : onBack}
+      onLogout={embedded ? undefined : onLogout}
+      embedded={embedded}
       toast={toast}
     >
       <Section title="Search restaurants" subtitle="By name, cuisine, or area">

@@ -26,8 +26,21 @@ export const PageShell = ({
   onLogout,
   topNav,
   toast,
+  embedded = false,
   children,
 }) => {
+  if (embedded) {
+    return (
+      <div className="cc-embedded">
+        {topNav && <nav className="cc-tabs cc-tabs-embedded">{topNav}</nav>}
+        <div className="cc-main cc-main-embedded">{children}</div>
+        {toast && (
+          <div className={`cc-toast cc-toast-${toast.tone}`}>{toast.message}</div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="cc-root">
       <div className="cc-bg" />

@@ -15,7 +15,7 @@ const parseFoods = (input) =>
     return name;
   });
 
-export const NutritionPage = ({ token, onBack, onLogout }) => {
+export const NutritionPage = ({ token, onBack, onLogout, embedded = false }) => {
   const { toast, notify } = useToast();
   const client = useMemo(() => createApiClient(() => token), [token]);
   const nutrition = useMemo(() => nutritionApi(client), [client]);
@@ -86,8 +86,9 @@ export const NutritionPage = ({ token, onBack, onLogout }) => {
       subtitle="Lookup · calories · macros · daily targets"
       emoji="🍎"
       brandGradient="linear-gradient(135deg, #ec4899, #f97316, #facc15)"
-      onBack={onBack}
-      onLogout={onLogout}
+      onBack={embedded ? undefined : onBack}
+      onLogout={embedded ? undefined : onLogout}
+      embedded={embedded}
       toast={toast}
     >
       <div className="cc-grid-2">

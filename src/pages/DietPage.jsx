@@ -12,7 +12,7 @@ const DEFAULT_FORM = {
   activityLevel: "", goals: "", preferences: "", targetCalories: "",
 };
 
-export const DietPage = ({ token, onBack, onLogout }) => {
+export const DietPage = ({ token, onBack, onLogout, embedded = false }) => {
   const { toast, notify } = useToast();
   const client = useMemo(() => createApiClient(() => token), [token]);
   const diet = useMemo(() => dietApi(client), [client]);
@@ -88,8 +88,9 @@ export const DietPage = ({ token, onBack, onLogout }) => {
       subtitle="Personalized meal plans powered by AI"
       emoji="🥗"
       brandGradient="linear-gradient(135deg, #84cc16, #22c55e, #06b6d4)"
-      onBack={onBack}
-      onLogout={onLogout}
+      onBack={embedded ? undefined : onBack}
+      onLogout={embedded ? undefined : onLogout}
+      embedded={embedded}
       toast={toast}
     >
       <div className="cc-action-bar">

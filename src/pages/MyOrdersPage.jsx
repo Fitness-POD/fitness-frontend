@@ -15,7 +15,7 @@ const STATUS_TONES = {
   cancelled: "danger",
 };
 
-export const MyOrdersPage = ({ token, onBack, onLogout }) => {
+export const MyOrdersPage = ({ token, onBack, onLogout, embedded = false }) => {
   const { toast, notify } = useToast();
   const client = useMemo(() => createApiClient(() => token), [token]);
   const order = useMemo(() => orderApi(client), [client]);
@@ -75,8 +75,9 @@ export const MyOrdersPage = ({ token, onBack, onLogout }) => {
       subtitle="Track deliveries and review history"
       emoji="📦"
       brandGradient="linear-gradient(135deg, #22c55e, #84cc16, #facc15)"
-      onBack={onBack}
-      onLogout={onLogout}
+      onBack={embedded ? undefined : onBack}
+      onLogout={embedded ? undefined : onLogout}
+      embedded={embedded}
       toast={toast}
     >
       <div className="cc-action-bar">
