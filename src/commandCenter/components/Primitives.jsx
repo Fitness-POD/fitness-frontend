@@ -248,6 +248,13 @@ export const Icon = ({ name, size = 18 }) => {
           <polyline points="22 4 12 14.01 9 11.01" />
         </svg>
       );
+    case "chart":
+      return (
+        <svg {...props}>
+          <path d="M4 19V5M4 19h16" />
+          <path d="M8 17V11M12 17V7M16 17v-4" />
+        </svg>
+      );
     case "drumstick":
       return (
         <svg {...props}>

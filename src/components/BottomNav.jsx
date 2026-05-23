@@ -12,7 +12,7 @@ export const MAIN_TABS = [
   },
   {
     id: "fitness",
-    label: "Workout",
+    label: "Fitness",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M6 7v10M3 9v6M9 9v6M18 7v10M15 9v6M21 9v6M3 12h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />

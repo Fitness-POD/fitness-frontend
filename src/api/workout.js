@@ -8,6 +8,8 @@ export const workoutApi = (client) => ({
   today: () => client.get("/workouts/today").then((r) => r.data),
   activeSession: () => client.get("/workouts/sessions/active").then((r) => r.data),
   start: (body = {}) => client.post("/workouts/sessions/start", body).then((r) => r.data),
+  startFromPlan: (body) =>
+    client.post("/workouts/sessions/start-from-plan", body).then((r) => r.data),
   suggestWeight: (sessionId, exerciseId) =>
     client
       .get(`/workouts/sessions/${sessionId}/suggest-weight`, { params: { exerciseId } })
