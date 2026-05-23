@@ -1,51 +1,64 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { createApiClient } from "../api/client.js";
 import { workoutApi } from "../api/workout.js";
+import { workoutPlanApi } from "../api/workoutPlan.js";
 import { userApi } from "../api/user.js";
 import FitnessGoalOnboarding from "./FitnessGoalOnboarding.jsx";
 import ActiveWorkoutScreen from "./ActiveWorkoutScreen.jsx";
 import WorkoutSummary from "./WorkoutSummary.jsx";
+import WorkoutPlanFlow from "./WorkoutPlanFlow.jsx";
+import WorkoutHome from "./WorkoutHome.jsx";
+import WorkoutDayScreen from "./WorkoutDayScreen.jsx";
+import WorkoutHistoryScreen from "./WorkoutHistoryScreen.jsx";
+import { resolveWorkoutDayFromPlan } from "./parseWorkoutPlanContent.js";
 import "./workout.css";
 
-const MODES = [
-  { id: "quick", label: "Quick" },
-  { id: "guided", label: "Guided" },
-  { id: "beast", label: "Beast" },
-];
-
-export default function WorkoutHub({ token, autoStart, onAutoStartConsumed, notify, onSwitchTab }) {
+export default function WorkoutHub({ token, notify }) {
   const client = useMemo(() => createApiClient(() => token), [token]);
   const apis = useMemo(
-    () => ({ workout: workoutApi(client), user: userApi(client) }),
+    () => ({
+      workout: workoutApi(client),
+      workoutPlan: workoutPlanApi(client),
+      user: userApi(client),
+    }),
     [client]
   );
 
   const [user, setUser] = useState(null);
   const [preview, setPreview] = useState(null);
-  const [session, setSession] = useState(null);
-  const [mode, setMode] = useState("quick");
+  const [liveSession, setLiveSession] = useState(null);
+  const [pendingActiveSession, setPendingActiveSession] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [starting, setStarting] = useState(false);
   const [onboardingSaving, setOnboardingSaving] = useState(false);
   const [summary, setSummary] = useState(null);
+  const [activePlan, setActivePlan] = useState(null);
+  const [workoutDayView, setWorkoutDayView] = useState(null);
+  const [showPlanFlow, setShowPlanFlow] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [savingPlan, setSavingPlan] = useState(false);
+  const [recentCompletedSessions, setRecentCompletedSessions] = useState([]);
 
   const identity = user?.fitnessIdentity || preview?.fitnessIdentity || "muscle_building";
 
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const [me, today, active] = await Promise.all([
+      const [me, today, active, plansData, historyData] = await Promise.all([
         apis.user.me(),
         apis.workout.today(),
         apis.workout.activeSession(),
+        apis.workoutPlan.myPlans({ limit: 1 }),
+        apis.workout.history({ limit: 30, page: 1 }),
       ]);
       setUser(me.user);
       setPreview(today);
-      setMode(me.user?.workoutMode || today.workoutMode || "quick");
-      if (active?.session) {
-        setSession(active.session);
+      setActivePlan(plansData?.plans?.[0] || null);
+      setRecentCompletedSessions(historyData?.items || []);
+      if (active?.session?.status === "active") {
+        setPendingActiveSession(active.session);
       } else {
-        setSession(null);
+        setPendingActiveSession(null);
       }
     } catch (e) {
       notify?.(e.response?.data?.error || "Could not load workout");
@@ -58,27 +71,32 @@ export default function WorkoutHub({ token, autoStart, onAutoStartConsumed, noti
     refresh();
   }, [refresh]);
 
-  const startWorkout = useCallback(async () => {
-    setStarting(true);
-    try {
-      await apis.workout.seedExercises().catch(() => {});
-      const data = await apis.workout.start({ mode });
-      setSession(data.session);
-      if (data.resumed) notify?.("Resumed active workout", "success");
-    } catch (e) {
-      notify?.(e.response?.data?.error || "Could not start workout");
-    } finally {
-      setStarting(false);
-    }
-  }, [apis, mode, notify]);
+  const resumePendingWorkout = useCallback(() => {
+    if (!pendingActiveSession) return;
+    setLiveSession(pendingActiveSession);
+    setPendingActiveSession(null);
+    notify?.("Resumed active workout", "success");
+  }, [pendingActiveSession, notify]);
 
-  useEffect(() => {
-    if (!autoStart || loading) return;
-    if (!user?.onboardingCompleted && !preview?.onboardingCompleted) return;
-    if (session) return;
-    onAutoStartConsumed?.();
-    startWorkout();
-  }, [autoStart, loading, user, preview, session, startWorkout, onAutoStartConsumed]);
+  const discardPendingWorkout = useCallback(async () => {
+    if (!pendingActiveSession?._id) {
+      setPendingActiveSession(null);
+      return;
+    }
+    try {
+      await apis.workout.finish(pendingActiveSession._id);
+      setPendingActiveSession(null);
+      notify?.("Previous workout cleared", "success");
+    } catch {
+      try {
+        await apis.workout.remove(pendingActiveSession._id);
+        setPendingActiveSession(null);
+        notify?.("Previous workout cleared", "success");
+      } catch (e) {
+        notify?.(e.response?.data?.error || "Could not clear workout");
+      }
+    }
+  }, [apis, pendingActiveSession, notify]);
 
   const handleOnboarding = async (fitnessIdentity) => {
     setOnboardingSaving(true);
@@ -96,20 +114,92 @@ export default function WorkoutHub({ token, autoStart, onAutoStartConsumed, noti
     }
   };
 
-  const handleModeChange = async (nextMode) => {
-    setMode(nextMode);
-    try {
-      await apis.user.updateProfile({ workoutMode: nextMode });
-    } catch {
-      /* local mode still works */
-    }
-  };
-
   const handleFinish = (result) => {
-    setSession(null);
+    setLiveSession(null);
     setSummary(result);
     refresh();
   };
+
+  const openPlanFlow = useCallback(() => {
+    setShowPlanFlow(true);
+  }, []);
+
+  const handlePlanReady = useCallback(
+    async (draft) => {
+      setSavingPlan(true);
+      try {
+        const { plan } = await apis.workoutPlan.save(draft);
+        setActivePlan(plan);
+        setShowPlanFlow(false);
+        notify?.("Workout plan saved", "success");
+      } catch (e) {
+        notify?.(
+          e.response?.data?.msg ||
+            e.response?.data?.error ||
+            "Plan created but could not be saved. Try again later.",
+          "danger"
+        );
+        throw e;
+      } finally {
+        setSavingPlan(false);
+      }
+    },
+    [apis, notify]
+  );
+
+  const handleGoToWorkoutDay = useCallback(
+    async ({ planId, dayId, scheduledDate }) => {
+      const targetPlanId = planId || activePlan?._id;
+      const targetDayId = dayId || activePlan?.trainingDays?.[0];
+
+      if (!targetPlanId || !targetDayId) {
+        notify?.("No workout plan found. Create a plan first.", "danger");
+        return;
+      }
+
+      setWorkoutDayView({ loading: true, plan: null, day: null, error: null });
+
+      try {
+        const { plan } = await apis.workoutPlan.getOne(targetPlanId);
+        const day = resolveWorkoutDayFromPlan(plan, targetDayId, scheduledDate);
+        setWorkoutDayView({ loading: false, plan, day, error: null });
+      } catch (e) {
+        const message =
+          e.response?.data?.msg ||
+          e.response?.data?.error ||
+          "Could not load workout for this day.";
+        setWorkoutDayView({ loading: false, plan: null, day: null, error: message });
+        notify?.(message, "danger");
+      }
+    },
+    [activePlan, apis, notify]
+  );
+
+  const handleStartWorkoutFromDay = useCallback(async () => {
+    const plan = workoutDayView?.plan;
+    const day = workoutDayView?.day;
+    if (!plan?._id || !day?.dayId) {
+      notify?.("Workout plan not loaded", "danger");
+      return;
+    }
+
+    try {
+      const data = await apis.workout.startFromPlan({
+        planId: plan._id,
+        dayId: day.dayId,
+      });
+      setWorkoutDayView(null);
+      setLiveSession(data.session);
+      notify?.(data.resumed ? "Resumed your workout" : "Let's crush it!", "success");
+    } catch (e) {
+      notify?.(
+        e.response?.data?.msg ||
+          e.response?.data?.error ||
+          "Could not start workout from your plan",
+        "danger"
+      );
+    }
+  }, [apis, notify, workoutDayView]);
 
   const needsOnboarding = !loading && user && !user.onboardingCompleted;
 
@@ -117,89 +207,82 @@ export default function WorkoutHub({ token, autoStart, onAutoStartConsumed, noti
     return <FitnessGoalOnboarding onComplete={handleOnboarding} saving={onboardingSaving} />;
   }
 
-  if (session?.status === "active") {
+  if (liveSession?.status === "active") {
     return (
       <ActiveWorkoutScreen
-        session={session}
+        session={liveSession}
         apis={apis}
-        identity={identity}
         notify={notify}
         onFinish={handleFinish}
       />
     );
   }
 
-  const muscles = (preview?.targetMuscles || []).map((m) => m.replace("_", " ")).join(", ");
+  if (showHistory) {
+    return <WorkoutHistoryScreen apis={apis} onBack={() => setShowHistory(false)} />;
+  }
+
+  if (workoutDayView) {
+    return (
+      <WorkoutDayScreen
+        loading={workoutDayView.loading}
+        error={workoutDayView.error}
+        plan={workoutDayView.plan}
+        day={workoutDayView.day}
+        onBack={() => setWorkoutDayView(null)}
+        onStartWorkout={handleStartWorkoutFromDay}
+      />
+    );
+  }
+
+  const planFlowOverlay =
+    showPlanFlow &&
+    typeof document !== "undefined" &&
+    createPortal(
+      <div
+        className="wk-plan-modal-overlay"
+        role="presentation"
+        onClick={() => {
+          if (!savingPlan) setShowPlanFlow(false);
+        }}
+      >
+        <div
+          className="wk-plan-modal-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Create workout plan"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <WorkoutPlanFlow
+            open={showPlanFlow}
+            token={token}
+            notify={notify}
+            onClose={() => setShowPlanFlow(false)}
+            onPlanReady={handlePlanReady}
+          />
+          {savingPlan && <p className="wk-plan-modal-saving">Saving your plan…</p>}
+        </div>
+      </div>,
+      document.body
+    );
 
   return (
-    <div className="wk-root">
-      <div className="wk-today-card">
-        <p className="wk-today-label">Today&apos;s workout</p>
-        <h2 className="wk-today-title">{preview?.title || "Ready to train"}</h2>
-        <div className="wk-meta-row">
-          <span className="wk-meta-pill">⏱ {preview?.durationMinutes ?? 45} min</span>
-          <span className="wk-meta-pill">🎯 {muscles || "Full body"}</span>
-          <span className="wk-meta-pill">🔥 ~{preview?.caloriesEstimate ?? 250} kcal</span>
-        </div>
-        {preview?.recoveryMessage && (
-          <p style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.55)", margin: "0 0 1rem" }}>
-            {preview.recoveryMessage}
-          </p>
-        )}
-        <button
-          type="button"
-          className="wk-start-btn"
-          disabled={loading || starting}
-          onClick={startWorkout}
-        >
-          {starting ? "Starting…" : "Start workout"}
-        </button>
-        <div className="wk-modes" role="group" aria-label="Workout mode">
-          {MODES.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              className={`wk-mode-chip${mode === m.id ? " active" : ""}`}
-              onClick={() => handleModeChange(m.id)}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {identity === "weight_loss" && (
-        <div className="wk-identity-stats">
-          <p className="wk-meta-pill">Focus: calories · duration · steps</p>
-        </div>
-      )}
-      {identity === "athlete" && (
-        <div className="wk-identity-stats">
-          <p className="wk-meta-pill">Focus: speed · stamina · explosive work</p>
-        </div>
-      )}
-      {identity === "muscle_building" && (
-        <div className="wk-identity-stats">
-          <p className="wk-meta-pill">Focus: PRs · progressive overload · recovery</p>
-        </div>
-      )}
-
-      <div className="wk-link-row">
-        {onSwitchTab && (
-          <>
-            <button type="button" className="wk-link-btn" onClick={() => onSwitchTab("activity")}>
-              Activity
-            </button>
-            <button type="button" className="wk-link-btn" onClick={() => onSwitchTab("habit")}>
-              Habits
-            </button>
-          </>
-        )}
-      </div>
-
+    <>
+      <WorkoutHome
+        activePlan={activePlan}
+        loading={loading}
+        pendingActiveSession={pendingActiveSession}
+        recentCompletedSessions={recentCompletedSessions}
+        onGeneratePlan={openPlanFlow}
+        onGoToWorkoutDay={handleGoToWorkoutDay}
+        onResumeWorkout={resumePendingWorkout}
+        onDiscardWorkout={discardPendingWorkout}
+        onHistory={() => setShowHistory(true)}
+      />
+      {planFlowOverlay}
       {summary && (
         <WorkoutSummary result={summary} identity={identity} onClose={() => setSummary(null)} />
       )}
-    </div>
+    </>
   );
 }

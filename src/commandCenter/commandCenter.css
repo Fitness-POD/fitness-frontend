@@ -2438,3 +2438,607 @@
 .cc-main-embedded {
   padding: 0;
 }
+
+/* ─── Unified Tracker ─── */
+.cc-tracker {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  animation: cc-fade-in 0.45s ease;
+}
+
+.cc-tracker-hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 28px;
+  align-items: center;
+  padding: 32px 36px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.14), rgba(34, 211, 238, 0.08));
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+.cc-tracker-hero::before {
+  content: "";
+  position: absolute;
+  inset: -40% 30% auto auto;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.22), transparent 65%);
+  pointer-events: none;
+}
+
+.cc-tracker-hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.cc-tracker-hero h2 {
+  margin: 12px 0 8px;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.cc-tracker-hero p {
+  margin: 0;
+  max-width: 520px;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.cc-tracker-hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.cc-tracker-hero-chips span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+}
+
+.cc-tracker-wellness {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.cc-tracker-wellness-hint {
+  margin: 10px 0 0;
+  max-width: 180px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+  line-height: 1.4;
+}
+
+.cc-tracker-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.cc-tracker-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.cc-tracker-pillar {
+  padding: 20px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cc-tracker-pillar.is-strong {
+  border-color: rgba(34, 197, 94, 0.35);
+  box-shadow: 0 8px 32px rgba(34, 197, 94, 0.08);
+}
+
+.cc-tracker-pillar.is-mid {
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.cc-tracker-pillar.is-low {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.cc-tracker-pillar header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cc-tracker-pillar header h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cc-tracker-pillar header > div:nth-child(2) span {
+  display: block;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 2px;
+}
+
+.cc-tracker-pillar-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cc-tracker-pillar-icon--workout {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(236, 72, 153, 0.25));
+  color: #e9d5ff;
+}
+
+.cc-tracker-pillar-icon--activity {
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.3), rgba(99, 102, 241, 0.25));
+  color: #a5f3fc;
+}
+
+.cc-tracker-pillar-icon--habit {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.3), rgba(16, 185, 129, 0.2));
+  color: #86efac;
+}
+
+.cc-tracker-link {
+  margin-left: auto;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cc-tracker-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.cc-tracker-pillar-empty {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+  line-height: 1.5;
+}
+
+.cc-tracker-mini-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cc-tracker-mini-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.cc-tracker-mini-list strong {
+  display: block;
+  font-size: 13px;
+}
+
+.cc-tracker-mini-list span {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.cc-tracker-prs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.cc-tracker-prs-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.4);
+  margin-right: 4px;
+}
+
+.cc-tracker-pr-chip {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  color: #fde68a;
+}
+
+.cc-tracker-rings {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cc-tracker-chart-wrap {
+  overflow-x: auto;
+  margin-top: 4px;
+}
+
+.cc-tracker-habit-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cc-tracker-habit-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.cc-tracker-habit-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.cc-tracker-habit-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.cc-tracker-habit-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.cc-tracker-habit-meta {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.cc-tracker-week-summary {
+  margin-top: 16px;
+}
+
+.cc-tracker-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 20px;
+  border-left: 2px solid rgba(168, 85, 247, 0.35);
+}
+
+.cc-tracker-timeline > li {
+  position: relative;
+  padding: 0 0 20px 24px;
+  animation: cc-fade-in 0.4s ease backwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+.cc-tracker-timeline-dot {
+  position: absolute;
+  left: -27px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #a855f7, #22d3ee);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.6);
+}
+
+.cc-tracker-timeline-card {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cc-tracker-timeline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.cc-tracker-timeline-head strong {
+  font-size: 14px;
+}
+
+.cc-tracker-timeline-card p {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.cc-tracker-refresh {
+  align-self: center;
+  margin-top: 8px;
+}
+
+@media (max-width: 1100px) {
+  .cc-tracker-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .cc-tracker-pillars {
+    grid-template-columns: 1fr;
+  }
+  .cc-tracker-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .cc-tracker-hero p {
+    max-width: none;
+  }
+  .cc-tracker-hero-chips {
+    justify-content: center;
+  }
+  .cc-tracker-wellness {
+    justify-self: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .cc-tracker-stats {
+    grid-template-columns: 1fr;
+  }
+  .cc-tracker-hero h2 {
+    font-size: 26px;
+  }
+}
+
+/* ─── Workout (Command Center tab) ─── */
+.cc-workout {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  animation: ccFade 0.35s ease;
+}
+
+.cc-workout-hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 28px;
+  align-items: center;
+  padding: 32px 36px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.14), rgba(34, 211, 238, 0.08));
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+.cc-workout-hero::before {
+  content: "";
+  position: absolute;
+  inset: -40% 20% auto auto;
+  width: 280px;
+  height: 280px;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.2), transparent 65%);
+  pointer-events: none;
+}
+
+.cc-workout-hero--compact {
+  grid-template-columns: 1fr;
+  padding: 24px 28px;
+}
+
+.cc-workout-hero--compact .cc-workout-hero-visual {
+  display: none;
+}
+
+.cc-workout-hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.cc-workout-hero h2 {
+  margin: 12px 0 8px;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.cc-workout-hero--compact h2 {
+  font-size: 28px;
+  margin-top: 8px;
+}
+
+.cc-workout-hero p {
+  margin: 0;
+  max-width: 560px;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.cc-workout-hero-cta {
+  margin-top: 18px;
+  width: auto;
+}
+
+.cc-workout-hero-visual {
+  position: relative;
+  z-index: 1;
+}
+
+.cc-workout-hero-img-wrap {
+  width: 280px;
+  max-width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+.cc-workout-hero-img-wrap img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+}
+
+.cc-workout-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.cc-workout-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cc-workout-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.cc-workout-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cc-workout-card {
+  margin-bottom: 0 !important;
+}
+
+.cc-workout-add-session {
+  width: 100%;
+  justify-content: center;
+}
+
+.cc-workout-resume {
+  margin: 0;
+}
+
+.cc-workout .wk-home-calendar {
+  margin-bottom: 0;
+}
+
+.cc-workout .wk-home-upcoming-cta,
+.cc-workout .wk-home-history-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.cc-workout .wk-plan-resume-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.cc-workout .wk-plan-resume-actions .cc-cta {
+  flex: 1;
+  justify-content: center;
+}
+
+.cc-workout.wk-day-screen .wk-day-hero {
+  border-radius: 24px;
+  margin-bottom: 20px;
+}
+
+.cc-workout.wk-day-screen .wk-day-body {
+  max-width: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.cc-workout.wk-history-screen .wk-history-header-title h1 {
+  font-size: 28px;
+}
+
+.cc-workout.wk-history-screen .wk-history-empty {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+}
+
+.cc-workout.wk-history-screen .wk-history-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+}
+
+.cc-workout.wk-history-screen .wk-history-card.is-selected {
+  border-color: rgba(168, 85, 247, 0.45);
+  box-shadow: 0 8px 28px rgba(168, 85, 247, 0.2);
+}
+
+@media (max-width: 1100px) {
+  .cc-workout-stats {
+    grid-template-columns: 1fr;
+  }
+  .cc-workout-grid {
+    grid-template-columns: 1fr;
+  }
+  .cc-workout-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .cc-workout-hero p {
+    max-width: none;
+  }
+  .cc-workout-hero-cta {
+    width: 100%;
+    justify-content: center;
+  }
+  .cc-workout-hero-visual {
+    justify-self: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .cc-workout-hero h2 {
+    font-size: 26px;
+  }
+}

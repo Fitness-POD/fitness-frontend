@@ -5,18 +5,20 @@ import { activityApi } from "../api/activity.js";
 import { habitApi } from "../api/habit.js";
 import { ActivitySection } from "./sections/ActivitySection.jsx";
 import { HabitSection } from "./sections/HabitSection.jsx";
+import { TrackerSection } from "./sections/TrackerSection.jsx";
 import WorkoutHub from "../workout/WorkoutHub.jsx";
 import { Icon } from "./components/Primitives.jsx";
 import "./commandCenter.css";
 
 const TABS = [
+  { id: "tracker", label: "Tracker", icon: "chart" },
   { id: "workout", label: "Workout", icon: "dumbbell" },
   { id: "activity", label: "Activity", icon: "footprints" },
   { id: "habit", label: "Habits", icon: "check-circle" },
 ];
 
 export const CommandCenter = ({ token, onBack, onLogout, embedded = false, autoStartWorkout, onAutoStartConsumed }) => {
-  const [activeTab, setActiveTab] = useState("workout");
+  const [activeTab, setActiveTab] = useState("tracker");
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
 
@@ -55,7 +57,7 @@ export const CommandCenter = ({ token, onBack, onLogout, embedded = false, autoS
                 <span className="cc-brand-mark">⚡</span>
                 <div>
                   <div className="cc-brand-name">Daily Fitness Command Center</div>
-                  <div className="cc-brand-sub">Workouts · Activity · Habits</div>
+                  <div className="cc-brand-sub">Tracker · Workouts · Activity · Habits</div>
                 </div>
               </div>
             </div>
@@ -79,6 +81,9 @@ export const CommandCenter = ({ token, onBack, onLogout, embedded = false, autoS
       </nav>
 
       <main className={`cc-main${embedded ? " cc-main-embedded" : ""}`}>
+        {activeTab === "tracker" && (
+          <TrackerSection apis={apis} notify={notify} onSwitchTab={setActiveTab} />
+        )}
         {activeTab === "workout" && (
           <WorkoutHub
             token={token}
