@@ -1,11 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Section, Empty, Icon, Pill, Modal, StatCard } from "../commandCenter/components/Primitives.jsx";
+import { useFeatureFlags } from "../features/FeatureFlagsContext.jsx";
+import { FeatureGate } from "../features/FeatureGate.jsx";
+import { filterByFeature } from "../features/featureCatalog.js";
 
 const SUB_TABS = [
-  { id: "classes", label: "All Classes", icon: "sparkles" },
-  { id: "live", label: "Live Schedule", icon: "zap" },
-  { id: "subscriptions", label: "Subscriptions", icon: "trophy" },
-  { id: "library", label: "My Library", icon: "check-circle" },
+  { id: "classes", label: "All Classes", icon: "sparkles", feature: "services.yoga.classes" },
+  { id: "live", label: "Live Schedule", icon: "zap", feature: "services.yoga.live" },
+  { id: "subscriptions", label: "Subscriptions", icon: "trophy", feature: "services.yoga.subscriptions" },
+  { id: "library", label: "My Library", icon: "check-circle", feature: "services.yoga.library" },
 ];
 
 const SORT_OPTS = [
@@ -67,8 +70,13 @@ const formatScheduledAt = (iso) => {
 };
 
 const YogaSection = ({ api, notify }) => {
+  const { isEnabled } = useFeatureFlags();
+  const visibleSubTabs = useMemo(
+    () => filterByFeature(SUB_TABS, isEnabled, "classes"),
+    [isEnabled]
+  );
   const [meta, setMeta] = useState({ categories: [], subscriptionPlans: [] });
-  const [subTab, setSubTab] = useState("classes");
+  const [subTab, setSubTab] = useState(visibleSubTabs[0]?.id || "classes");
   const [filters, setFilters] = useState({
     type: "yoga",
     category: "",
@@ -89,6 +97,12 @@ const YogaSection = ({ api, notify }) => {
   const [confirmSubPlan, setConfirmSubPlan] = useState(null);
   const seededRef = useRef(false);
   const inFlight = useRef(false);
+
+  useEffect(() => {
+    if (!visibleSubTabs.some((t) => t.id === subTab)) {
+      setSubTab(visibleSubTabs[0]?.id || "classes");
+    }
+  }, [visibleSubTabs, subTab]);
 
   const loadMeta = useCallback(async () => {
     try {
@@ -302,7 +316,7 @@ const YogaSection = ({ api, notify }) => {
       </div>
 
       <div className="yoga-subtabs">
-        {SUB_TABS.map((t) => (
+        {visibleSubTabs.map((t) => (
           <button
             key={t.id}
             type="button"

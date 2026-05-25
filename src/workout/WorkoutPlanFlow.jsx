@@ -153,8 +153,6 @@ export default function WorkoutPlanFlow({
     return fitnessTalkApi(createApiClient(() => token));
   }, [token]);
 
-  const progress = SCREEN_PROGRESS[screen] || 0;
-
   const trainingDayList = useMemo(
     () => WEEKDAYS.filter((d) => form.trainingDays.includes(d.id)),
     [form.trainingDays]
@@ -163,6 +161,10 @@ export default function WorkoutPlanFlow({
   const selectedGoals = useMemo(() => new Set(form.goals), [form.goals]);
   const trainingDaySet = useMemo(() => new Set(form.trainingDays), [form.trainingDays]);
   const selectedFocusAreas = useMemo(() => new Set(form.focusAreas), [form.focusAreas]);
+  const recoveryDayLabels = useMemo(
+    () => WEEKDAYS.filter((d) => !trainingDaySet.has(d.id)),
+    [trainingDaySet]
+  );
   const guidedProgress = guidedFlowProgress(screen);
 
   useEffect(() => {
@@ -334,11 +336,6 @@ export default function WorkoutPlanFlow({
     }
     setScreen("experience");
   };
-
-  const recoveryDayLabels = useMemo(
-    () => WEEKDAYS.filter((d) => !trainingDaySet.has(d.id)),
-    [trainingDaySet]
-  );
 
   const handleGoalsNext = () => {
     if (!form.goals.length) return;

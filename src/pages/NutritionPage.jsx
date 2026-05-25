@@ -20,7 +20,7 @@ export const NutritionPage = ({ token, onBack, onLogout, embedded = false }) => 
   const client = useMemo(() => createApiClient(() => token), [token]);
   const nutrition = useMemo(() => nutritionApi(client), [client]);
 
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState(null);
   const [lookupFood, setLookupFood] = useState("");
   const [lookupResults, setLookupResults] = useState([]);
   const [caloriesForm, setCaloriesForm] = useState({ food: "", servingGrams: "100" });
@@ -32,18 +32,18 @@ export const NutritionPage = ({ token, onBack, onLogout, embedded = false }) => 
   });
   const [dailyResult, setDailyResult] = useState(null);
 
-  const wrap = (fn) => async (...args) => {
-    setBusy(true);
+  const wrap = (action, fn) => async (...args) => {
+    setBusyAction(action);
     try {
       await fn(...args);
     } catch (err) {
       notify(err.response?.data?.error || err.response?.data?.msg || "Request failed");
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   };
 
-  const runLookup = wrap(async (e) => {
+  const runLookup = wrap("lookup", async (e) => {
     e?.preventDefault?.();
     const food = lookupFood.trim();
     if (!food) return notify("Enter a food name.", "warn");
@@ -52,7 +52,7 @@ export const NutritionPage = ({ token, onBack, onLogout, embedded = false }) => 
     notify(`Found ${(data.results || []).length} match(es)`, "success");
   });
 
-  const runCalories = wrap(async (e) => {
+  const runCalories = wrap("calories", async (e) => {
     e?.preventDefault?.();
     const food = caloriesForm.food.trim();
     if (!food) return notify("Enter a food name.", "warn");
@@ -60,7 +60,7 @@ export const NutritionPage = ({ token, onBack, onLogout, embedded = false }) => 
     setCaloriesResult(data);
   });
 
-  const runMacros = wrap(async (e) => {
+  const runMacros = wrap("macros", async (e) => {
     e?.preventDefault?.();
     const foods = parseFoods(macrosInput);
     if (!foods.length) return notify("Enter foods like: banana, oats:50, milk:200", "warn");
@@ -68,7 +68,7 @@ export const NutritionPage = ({ token, onBack, onLogout, embedded = false }) => 
     setMacrosResult(data);
   });
 
-  const runDaily = wrap(async (e) => {
+  const runDaily = wrap("daily", async (e) => {
     e?.preventDefault?.();
     const data = await nutrition.dailyNeeds({
       weightKg: Number(dailyForm.weightKg) || 70,
@@ -95,8 +95,8 @@ export const NutritionPage = ({ token, onBack, onLogout, embedded = false }) => 
         <Section title="Food lookup" subtitle="Search the nutrition database">
           <form className="cc-quick-form" onSubmit={runLookup}>
             <label className="cc-form-fullspan"><span>Food</span><input value={lookupFood} onChange={(e) => setLookupFood(e.target.value)} placeholder="banana" required /></label>
-            <button type="submit" className="cc-cta cc-cta-primary" disabled={busy}>
-              <Icon name="sparkles" /> {busy ? "Looking up…" : "Lookup"}
+            <button type="submit" className="cc-cta cc-cta-primary" disabled={busyAction === "lookup"}>
+              <Icon name="sparkles" /> {busyAction === "lookup" ? "Looking up…" : "Lookup"}
             </button>
           </form>
           <div className="cc-tool-results">
@@ -117,8 +117,8 @@ export const NutritionPage = ({ token, onBack, onLogout, embedded = false }) => 
           <form className="cc-quick-form" onSubmit={runCalories}>
             <label><span>Food</span><input value={caloriesForm.food} onChange={(e) => setCaloriesForm((p) => ({ ...p, food: e.target.value }))} placeholder="oats" required /></label>
             <label><span>Serving (g)</span><input type="number" value={caloriesForm.servingGrams} onChange={(e) => setCaloriesForm((p) => ({ ...p, servingGrams: e.target.value }))} placeholder="100" /></label>
-            <button type="submit" className="cc-cta cc-cta-primary" disabled={busy}>
-              <Icon name="zap" /> {busy ? "Calculating…" : "Calculate"}
+            <button type="submit" className="cc-cta cc-cta-primary" disabled={busyAction === "calories"}>
+              <Icon name="zap" /> {busyAction === "calories" ? "Calculating…" : "Calculate"}
             </button>
           </form>
           {caloriesResult && (
@@ -146,8 +146,8 @@ export const NutritionPage = ({ token, onBack, onLogout, embedded = false }) => 
             placeholder="banana, oats:50, milk:200, chicken breast:150"
             rows={2}
           />
-          <button type="submit" className="cc-cta cc-cta-primary" disabled={busy}>
-            <Icon name="target" /> {busy ? "Calculating…" : "Calculate Macros"}
+          <button type="submit" className="cc-cta cc-cta-primary" disabled={busyAction === "macros"}>
+            <Icon name="target" /> {busyAction === "macros" ? "Calculating…" : "Calculate Macros"}
           </button>
         </form>
         {macrosResult?.totals ? (
@@ -199,8 +199,8 @@ export const NutritionPage = ({ token, onBack, onLogout, embedded = false }) => 
               {ACTIVITY_OPTS.map((o) => <option key={o} value={o}>{o.replace("_", " ")}</option>)}
             </select>
           </label>
-          <button type="submit" className="cc-cta cc-cta-primary" disabled={busy}>
-            <Icon name="sparkles" /> {busy ? "Calculating…" : "Calculate Daily Targets"}
+          <button type="submit" className="cc-cta cc-cta-primary" disabled={busyAction === "daily"}>
+            <Icon name="sparkles" /> {busyAction === "daily" ? "Calculating…" : "Calculate Daily Targets"}
           </button>
         </form>
         {dailyResult?.macros && (

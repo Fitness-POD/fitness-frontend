@@ -5,12 +5,15 @@ import PageShell, { useToast } from "../commandCenter/PageShell.jsx";
 import { Section, Empty, Icon, Pill, Modal, StatCard } from "../commandCenter/components/Primitives.jsx";
 import PhysioSection from "./PhysioSection.jsx";
 import YogaSection from "./YogaSection.jsx";
+import { useFeatureFlags } from "../features/FeatureFlagsContext.jsx";
+import { FeatureGate } from "../features/FeatureGate.jsx";
+import { filterByFeature } from "../features/featureCatalog.js";
 
 const TABS = [
-  { id: "hire", label: "Hire Trainer", icon: "dumbbell" },
-  { id: "physio", label: "Hire Physiotherapist", icon: "heart" },
-  { id: "yoga", label: "Yoga & Meditation", icon: "brain" },
-  { id: "bookings", label: "My Bookings", icon: "check-circle" },
+  { id: "hire", label: "Hire Trainer", icon: "dumbbell", feature: "services.trainers" },
+  { id: "physio", label: "Hire Physiotherapist", icon: "heart", feature: "services.physio" },
+  { id: "yoga", label: "Yoga & Meditation", icon: "brain", feature: "services.yoga" },
+  { id: "bookings", label: "My Bookings", icon: "check-circle", feature: "services.bookings" },
 ];
 
 const SORT_OPTS = [
@@ -47,10 +50,15 @@ const Stars = ({ value = 0, size = 14 }) => {
 
 export const ServicesPage = ({ token, onBack, onLogout, embedded = false }) => {
   const { toast, notify } = useToast();
+  const { isEnabled } = useFeatureFlags();
+  const visibleTabs = useMemo(
+    () => filterByFeature(TABS, isEnabled, "hire"),
+    [isEnabled]
+  );
   const client = useMemo(() => createApiClient(() => token), [token]);
   const api = useMemo(() => servicesApi(client), [client]);
 
-  const [activeTab, setActiveTab] = useState("hire");
+  const [activeTab, setActiveTab] = useState(visibleTabs[0]?.id || "hire");
   const [categories, setCategories] = useState([]);
   const [bookingModels, setBookingModels] = useState([]);
   const [trainers, setTrainers] = useState([]);
@@ -77,6 +85,12 @@ export const ServicesPage = ({ token, onBack, onLogout, embedded = false }) => {
   const [bookingsLoading, setBookingsLoading] = useState(false);
   const seededRef = useRef(false);
   const inFlight = useRef(false);
+
+  useEffect(() => {
+    if (!visibleTabs.some((t) => t.id === activeTab)) {
+      setActiveTab(visibleTabs[0]?.id || "hire");
+    }
+  }, [visibleTabs, activeTab]);
 
   const loadMeta = useCallback(async () => {
     try {
@@ -243,7 +257,7 @@ export const ServicesPage = ({ token, onBack, onLogout, embedded = false }) => {
 
   const topNav = (
     <>
-      {TABS.map((t) => (
+      {visibleTabs.map((t) => (
         <button
           key={t.id}
           className={`cc-tab${activeTab === t.id ? " active" : ""}`}
@@ -269,6 +283,7 @@ export const ServicesPage = ({ token, onBack, onLogout, embedded = false }) => {
       toast={toast}
     >
       {activeTab === "hire" && (
+        <FeatureGate feature="services.trainers">
         <>
           <div className="svc-hero">
             <div>
@@ -375,21 +390,27 @@ export const ServicesPage = ({ token, onBack, onLogout, embedded = false }) => {
             )}
           </Section>
         </>
+        </FeatureGate>
       )}
 
       {activeTab === "physio" && (
+        <FeatureGate feature="services.physio">
         <PhysioSection
           api={api}
           notify={notify}
           onBookingCreated={loadMyBookings}
         />
+        </FeatureGate>
       )}
 
       {activeTab === "yoga" && (
+        <FeatureGate feature="services.yoga">
         <YogaSection api={api} notify={notify} />
+        </FeatureGate>
       )}
 
       {activeTab === "bookings" && (
+        <FeatureGate feature="services.bookings">
         <BookingsPanel
           bookings={myBookings}
           loading={bookingsLoading}
@@ -398,6 +419,7 @@ export const ServicesPage = ({ token, onBack, onLogout, embedded = false }) => {
           onBrowse={() => setActiveTab("hire")}
           onBrowsePhysio={() => setActiveTab("physio")}
         />
+        </FeatureGate>
       )}
 
       <Modal

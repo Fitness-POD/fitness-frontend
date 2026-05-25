@@ -8,19 +8,33 @@ import { HabitSection } from "./sections/HabitSection.jsx";
 import { TrackerSection } from "./sections/TrackerSection.jsx";
 import WorkoutHub from "../workout/WorkoutHub.jsx";
 import { Icon } from "./components/Primitives.jsx";
+import { useFeatureFlags } from "../features/FeatureFlagsContext.jsx";
+import { FeatureGate } from "../features/FeatureGate.jsx";
+import { filterByFeature } from "../features/featureCatalog.js";
 import "./commandCenter.css";
 
 const TABS = [
-  { id: "tracker", label: "Tracker", icon: "chart" },
-  { id: "workout", label: "Workout", icon: "dumbbell" },
-  { id: "activity", label: "Activity", icon: "footprints" },
-  { id: "habit", label: "Habits", icon: "check-circle" },
+  { id: "tracker", label: "Tracker", icon: "chart", feature: "fitness.tracker" },
+  { id: "workout", label: "Workout", icon: "dumbbell", feature: "fitness.workout" },
+  { id: "activity", label: "Activity", icon: "footprints", feature: "fitness.activity" },
+  { id: "habit", label: "Habits", icon: "check-circle", feature: "fitness.habits" },
 ];
 
 export const CommandCenter = ({ token, onBack, onLogout, embedded = false, autoStartWorkout, onAutoStartConsumed }) => {
-  const [activeTab, setActiveTab] = useState("tracker");
+  const { isEnabled } = useFeatureFlags();
+  const visibleTabs = useMemo(
+    () => filterByFeature(TABS, isEnabled, "tracker"),
+    [isEnabled]
+  );
+  const [activeTab, setActiveTab] = useState(visibleTabs[0]?.id || "tracker");
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
+
+  useEffect(() => {
+    if (!visibleTabs.some((t) => t.id === activeTab)) {
+      setActiveTab(visibleTabs[0]?.id || "tracker");
+    }
+  }, [visibleTabs, activeTab]);
 
   const client = useMemo(() => createApiClient(() => token), [token]);
   const apis = useMemo(
@@ -67,7 +81,7 @@ export const CommandCenter = ({ token, onBack, onLogout, embedded = false, autoS
       )}
 
       <nav className={`cc-tabs${embedded ? " cc-tabs-embedded" : ""}`}>
-        {TABS.map((t) => (
+        {visibleTabs.map((t) => (
           <button
             key={t.id}
             type="button"
@@ -82,19 +96,31 @@ export const CommandCenter = ({ token, onBack, onLogout, embedded = false, autoS
 
       <main className={`cc-main${embedded ? " cc-main-embedded" : ""}`}>
         {activeTab === "tracker" && (
-          <TrackerSection apis={apis} notify={notify} onSwitchTab={setActiveTab} />
+          <FeatureGate feature="fitness.tracker">
+            <TrackerSection apis={apis} notify={notify} onSwitchTab={setActiveTab} />
+          </FeatureGate>
         )}
         {activeTab === "workout" && (
-          <WorkoutHub
-            token={token}
-            autoStart={autoStartWorkout}
-            onAutoStartConsumed={onAutoStartConsumed}
-            notify={notify}
-            onSwitchTab={setActiveTab}
-          />
+          <FeatureGate feature="fitness.workout">
+            <WorkoutHub
+              token={token}
+              autoStart={autoStartWorkout}
+              onAutoStartConsumed={onAutoStartConsumed}
+              notify={notify}
+              onSwitchTab={setActiveTab}
+            />
+          </FeatureGate>
         )}
-        {activeTab === "activity" && <ActivitySection apis={apis} notify={notify} />}
-        {activeTab === "habit" && <HabitSection apis={apis} notify={notify} />}
+        {activeTab === "activity" && (
+          <FeatureGate feature="fitness.activity">
+            <ActivitySection apis={apis} notify={notify} />
+          </FeatureGate>
+        )}
+        {activeTab === "habit" && (
+          <FeatureGate feature="fitness.habits">
+            <HabitSection apis={apis} notify={notify} />
+          </FeatureGate>
+        )}
       </main>
 
       {toast && (
