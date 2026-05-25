@@ -8,6 +8,7 @@ import AppShell from "./layout/AppShell.jsx";
 import HomeTab from "./pages/HomeTab.jsx";
 import NutritionHub from "./pages/NutritionHub.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
+import { FeatureFlagsProvider } from "./features/FeatureFlagsContext.jsx";
 import { TabHeroBanner } from "./components/ImmersivePanel.jsx";
 import { THEME_IMAGES } from "./constants/themeImages.js";
 
@@ -340,6 +341,7 @@ function App() {
 
     if (currentPage === "chatbot") {
       return (
+        <FeatureFlagsProvider token={token}>
         <AppShell activeTab="home" onTabChange={navigate} onLogout={handleLogout} hideNav title="FitBuddy AI">
           <div className="chatbot-page-embedded">
             <button type="button" className="chatbot-back-btn" onClick={() => navigate("home")}>← Back to Home</button>
@@ -375,10 +377,12 @@ function App() {
             </div>
           </div>
         </AppShell>
+        </FeatureFlagsProvider>
       );
     }
 
     return (
+      <FeatureFlagsProvider token={token}>
       <AppShell
         activeTab={mainTab}
         onTabChange={navigate}
@@ -458,6 +462,7 @@ function App() {
           </div>
         )}
       </AppShell>
+      </FeatureFlagsProvider>
     );
   }
   /* ══════════════ LANDING PAGE (public) ══════════════ */

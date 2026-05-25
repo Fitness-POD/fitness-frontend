@@ -1,20 +1,34 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { TabHeroBanner } from "../components/ImmersivePanel.jsx";
 import { THEME_IMAGES } from "../constants/themeImages.js";
 import DietPage from "./DietPage.jsx";
 import NutritionPage from "./NutritionPage.jsx";
 import OrderPage from "./OrderPage.jsx";
 import MyOrdersPage from "./MyOrdersPage.jsx";
+import { useFeatureFlags } from "../features/FeatureFlagsContext.jsx";
+import { FeatureGate } from "../features/FeatureGate.jsx";
+import { filterByFeature } from "../features/featureCatalog.js";
 
 const SUB_TABS = [
-  { id: "diet", label: "Diet plans" },
-  { id: "tools", label: "Macros & analysis" },
-  { id: "order", label: "Order meals" },
-  { id: "orders", label: "My orders" },
+  { id: "diet", label: "Diet plans", feature: "nutrition.diet" },
+  { id: "tools", label: "Macros & analysis", feature: "nutrition.tools" },
+  { id: "order", label: "Order meals", feature: "nutrition.orders" },
+  { id: "orders", label: "My orders", feature: "nutrition.orders_history" },
 ];
 
 export default function NutritionHub({ token }) {
-  const [subTab, setSubTab] = useState("diet");
+  const { isEnabled } = useFeatureFlags();
+  const visibleTabs = useMemo(
+    () => filterByFeature(SUB_TABS, isEnabled, "diet"),
+    [isEnabled]
+  );
+  const [subTab, setSubTab] = useState(visibleTabs[0]?.id || "diet");
+
+  useEffect(() => {
+    if (!visibleTabs.some((t) => t.id === subTab)) {
+      setSubTab(visibleTabs[0]?.id || "diet");
+    }
+  }, [visibleTabs, subTab]);
 
   return (
     <div className="tab-immersive-wrap">
@@ -27,7 +41,7 @@ export default function NutritionHub({ token }) {
 
       <div className="tab-immersive-body">
         <nav className="nutrition-hub-tabs" aria-label="Nutrition sections">
-          {SUB_TABS.map((t) => (
+          {visibleTabs.map((t) => (
             <button
               key={t.id}
               type="button"
@@ -40,10 +54,26 @@ export default function NutritionHub({ token }) {
         </nav>
 
         <div className="nutrition-hub-content glass-panel">
-          {subTab === "diet" && <DietPage token={token} embedded />}
-          {subTab === "tools" && <NutritionPage token={token} embedded />}
-          {subTab === "order" && <OrderPage token={token} embedded />}
-          {subTab === "orders" && <MyOrdersPage token={token} embedded />}
+          {subTab === "diet" && (
+            <FeatureGate feature="nutrition.diet">
+              <DietPage token={token} embedded />
+            </FeatureGate>
+          )}
+          {subTab === "tools" && (
+            <FeatureGate feature="nutrition.tools">
+              <NutritionPage token={token} embedded />
+            </FeatureGate>
+          )}
+          {subTab === "order" && (
+            <FeatureGate feature="nutrition.orders">
+              <OrderPage token={token} embedded />
+            </FeatureGate>
+          )}
+          {subTab === "orders" && (
+            <FeatureGate feature="nutrition.orders_history">
+              <MyOrdersPage token={token} embedded />
+            </FeatureGate>
+          )}
         </div>
       </div>
     </div>

@@ -1,0 +1,52 @@
+.ff-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 48px 28px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  min-height: 220px;
+}
+
+.ff-locked-icon {
+  font-size: 36px;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+.ff-locked h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ff-locked p {
+  margin: 0;
+  max-width: 360px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.58);
+  line-height: 1.5;
+}
+
+.ff-tab-locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ff-tab-badge {
+  display: inline-flex;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(168, 85, 247, 0.2);
+  color: #d8b4fe;
+  vertical-align: middle;
+}
