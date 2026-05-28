@@ -13,13 +13,6 @@ import { TabHeroBanner } from "./components/ImmersivePanel.jsx";
 import { THEME_IMAGES } from "./constants/themeImages.js";
 
 const MAIN_TABS = ["home", "fitness", "nutrition", "services", "profile"];
-const SHELL_TITLES = {
-  home: "Home",
-  fitness: "Fitness",
-  nutrition: "Nutrition",
-  services: "Services",
-  profile: "Profile",
-};
 
 function App() {
   const apiBaseUrl = useMemo(
