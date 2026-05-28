@@ -103,7 +103,6 @@ function ActivePlanPanel({ plan, onToggle, togglingKey }) {
   const currentDay = days[activeDay];
   if (!currentDay) return null;
 
-  const dayProgress = countDayProgress(currentDay);
   const meals = sortMealsBySlot(currentDay.meals || []);
 
   return (
@@ -272,7 +271,6 @@ export const DietPage = ({ token, onBack, onLogout, embedded = false }) => {
   };
 
   const latestPlan = activePlan || plans[0];
-  const totalKcal = plans.reduce((s, p) => s + (p.targetCalories || 0), 0);
   const activeProgress = activePlan ? countPlanProgress(activePlan) : { completed: 0, total: 0, percent: 0 };
 
   return (

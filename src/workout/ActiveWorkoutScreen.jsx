@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./workout.css";
 
 const MUSCLE_EMOJI = {
@@ -101,7 +101,10 @@ export default function ActiveWorkoutScreen({ session, apis, onFinish, notify })
   const restRef = useRef(null);
 
   const sessionId = getSessionId(current);
-  const queue = current.exerciseQueue || [];
+  const queue = useMemo(
+    () => current.exerciseQueue || [],
+    [current.exerciseQueue]
+  );
   const exerciseIndex = current.currentExerciseIndex || 0;
   const item = queue[exerciseIndex];
   const targetSets = Math.max(1, Number(item?.targetSets) || 3);

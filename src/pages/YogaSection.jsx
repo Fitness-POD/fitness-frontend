@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Section, Empty, Icon, Pill, Modal, StatCard } from "../commandCenter/components/Primitives.jsx";
 import { useFeatureFlags } from "../features/FeatureFlagsContext.jsx";
-import { FeatureGate } from "../features/FeatureGate.jsx";
 import { filterByFeature } from "../features/featureCatalog.js";
 
 const SUB_TABS = [
