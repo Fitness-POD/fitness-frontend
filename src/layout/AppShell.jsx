@@ -1,5 +1,6 @@
 import React from "react";
 import BottomNav from "../components/BottomNav.jsx";
+import FitVerseLogo from "../components/FitVerseLogo.jsx";
 import { TAB_BACKGROUNDS } from "../constants/themeImages.js";
 import { useFeatureFlags } from "../features/FeatureFlagsContext.jsx";
 
@@ -26,9 +27,7 @@ export default function AppShell({
 
       <header className="app-shell-header">
         <div className="app-shell-brand">
-          <span className="app-shell-brand-text">
-            Fit<span className="brand-lime">Pod</span>
-          </span>
+          <FitVerseLogo className="app-shell-logo" />
         </div>
         <div className="app-shell-actions">
           {showAiCoach && (

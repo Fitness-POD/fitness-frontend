@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { createPortal } from "react-dom";
 
 export const StatCard = ({ icon, label, value, unit, accent, sub, onClick }) => (
   <button
@@ -85,15 +86,28 @@ export const Empty = ({ icon = "✨", title = "Nothing here yet", hint }) => (
 );
 
 export const Modal = ({ open, onClose, title, children, footer, size = "md" }) => {
+  useEffect(() => {
+    if (!open) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
   if (!open) return null;
-  return (
+
+  return createPortal(
     <div className="cc-modal-overlay" onClick={onClose}>
       <div
         className={`cc-modal cc-modal-${size}`}
         onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cc-modal-title"
       >
         <header className="cc-modal-head">
-          <h3>{title}</h3>
+          <h3 id="cc-modal-title">{title}</h3>
           <button className="cc-modal-close" onClick={onClose} aria-label="Close">
             ×
           </button>
@@ -101,7 +115,8 @@ export const Modal = ({ open, onClose, title, children, footer, size = "md" }) =
         <div className="cc-modal-body">{children}</div>
         {footer && <footer className="cc-modal-foot">{footer}</footer>}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

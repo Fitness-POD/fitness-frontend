@@ -3,10 +3,12 @@ import { createApiClient } from "../api/client.js";
 import { workoutApi } from "../api/workout.js";
 import { activityApi } from "../api/activity.js";
 import { habitApi } from "../api/habit.js";
+import { dietApi } from "../api/diet.js";
 import { ActivitySection } from "./sections/ActivitySection.jsx";
 import { HabitSection } from "./sections/HabitSection.jsx";
 import { TrackerSection } from "./sections/TrackerSection.jsx";
 import WorkoutHub from "../workout/WorkoutHub.jsx";
+import FitVerseLogo from "../components/FitVerseLogo.jsx";
 import { Icon } from "./components/Primitives.jsx";
 import { useFeatureFlags } from "../features/FeatureFlagsContext.jsx";
 import { FeatureGate } from "../features/FeatureGate.jsx";
@@ -42,6 +44,7 @@ export const CommandCenter = ({ token, onBack, onLogout, embedded = false, autoS
       workout: workoutApi(client),
       activity: activityApi(client),
       habit: habitApi(client),
+      diet: dietApi(client),
     }),
     [client]
   );
@@ -68,10 +71,10 @@ export const CommandCenter = ({ token, onBack, onLogout, embedded = false, autoS
                 </svg>
               </button>
               <div className="cc-brand">
-                <span className="cc-brand-mark">⚡</span>
+                <FitVerseLogo variant="icon" className="cc-brand-logo" />
                 <div>
                   <div className="cc-brand-name">Daily Fitness Command Center</div>
-                  <div className="cc-brand-sub">Tracker · Workouts · Activity · Habits</div>
+                  <div className="cc-brand-sub">Tracker · Workouts · Activity</div>
                 </div>
               </div>
             </div>

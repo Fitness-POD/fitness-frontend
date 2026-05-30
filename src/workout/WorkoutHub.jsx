@@ -10,6 +10,7 @@ import WorkoutSummary from "./WorkoutSummary.jsx";
 import WorkoutPlanFlow from "./WorkoutPlanFlow.jsx";
 import WorkoutHome from "./WorkoutHome.jsx";
 import WorkoutDayScreen from "./WorkoutDayScreen.jsx";
+import WorkoutPlanConfirmation from "./WorkoutPlanConfirmation.jsx";
 import WorkoutHistoryScreen from "./WorkoutHistoryScreen.jsx";
 import { resolveWorkoutDayFromPlan } from "./parseWorkoutPlanContent.js";
 import "./workout.css";
@@ -37,6 +38,7 @@ export default function WorkoutHub({ token, notify }) {
   const [showPlanFlow, setShowPlanFlow] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [savingPlan, setSavingPlan] = useState(false);
+  const [planConfirmation, setPlanConfirmation] = useState(null);
   const [recentCompletedSessions, setRecentCompletedSessions] = useState([]);
 
   const identity = user?.fitnessIdentity || preview?.fitnessIdentity || "muscle_building";
@@ -131,7 +133,7 @@ export default function WorkoutHub({ token, notify }) {
         const { plan } = await apis.workoutPlan.save(draft);
         setActivePlan(plan);
         setShowPlanFlow(false);
-        notify?.("Workout plan saved", "success");
+        setPlanConfirmation({ draft, plan });
       } catch (e) {
         notify?.(
           e.response?.data?.msg ||
@@ -139,7 +141,8 @@ export default function WorkoutHub({ token, notify }) {
             "Plan created but could not be saved. Try again later.",
           "danger"
         );
-        throw e;
+        setShowPlanFlow(false);
+        setPlanConfirmation({ draft, plan: null, saveFailed: true });
       } finally {
         setSavingPlan(false);
       }
@@ -173,6 +176,14 @@ export default function WorkoutHub({ token, notify }) {
       }
     },
     [activePlan, apis, notify]
+  );
+
+  const handlePlanConfirmationStart = useCallback(
+    ({ planId, dayId }) => {
+      setPlanConfirmation(null);
+      handleGoToWorkoutDay({ planId, dayId });
+    },
+    [handleGoToWorkoutDay]
   );
 
   const handleStartWorkoutFromDay = useCallback(async () => {
@@ -280,6 +291,15 @@ export default function WorkoutHub({ token, notify }) {
         onHistory={() => setShowHistory(true)}
       />
       {planFlowOverlay}
+      {planConfirmation && (
+        <WorkoutPlanConfirmation
+          draft={planConfirmation.draft}
+          plan={planConfirmation.plan}
+          saveFailed={planConfirmation.saveFailed}
+          onClose={() => setPlanConfirmation(null)}
+          onStartWorkout={handlePlanConfirmationStart}
+        />
+      )}
       {summary && (
         <WorkoutSummary result={summary} identity={identity} onClose={() => setSummary(null)} />
       )}

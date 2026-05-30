@@ -95,7 +95,7 @@ export default function HomeTab({
             <span className="immersive-eyebrow lime">Today at a glance</span>
             <h2 className="immersive-title section">PUSH YOUR LIMITS</h2>
             <p className="immersive-subtitle">
-              Real-time stats from your workouts, habits, and recovery — updated as you log.
+              Real-time stats from your workouts, activity, and recovery — updated as you log.
             </p>
           </div>
           <div className="home-metrics-grid immersive">

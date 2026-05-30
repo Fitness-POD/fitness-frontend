@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { createApiClient } from "../api/client.js";
 import { userApi } from "../api/user.js";
-import { buildDefaultFeatures, FEATURE_LABELS } from "./featureCatalog.js";
+import { buildDefaultFeatures, FEATURE_LABELS, HABITS_FEATURE_ENABLED } from "./featureCatalog.js";
 
 const FeatureFlagsContext = createContext(null);
 
@@ -22,7 +22,11 @@ export function FeatureFlagsProvider({ token, children }) {
     try {
       const client = createApiClient(() => token);
       const data = await userApi(client).features();
-      setFeatures({ ...buildDefaultFeatures(), ...(data.features || {}) });
+      const merged = { ...buildDefaultFeatures(), ...(data.features || {}) };
+      if (!HABITS_FEATURE_ENABLED) {
+        merged["fitness.habits"] = false;
+      }
+      setFeatures(merged);
       setSubscriptionTier(data.subscriptionTier || "free");
     } catch {
       setFeatures(buildDefaultFeatures());

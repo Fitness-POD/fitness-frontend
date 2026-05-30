@@ -4,11 +4,13 @@ import "./App.css";
 import CommandCenter from "./commandCenter/CommandCenter.jsx";
 import ServicesPage from "./pages/ServicesPage.jsx";
 import LandingPage from "./pages/LandingPage.jsx";
+import FitVerseLogo from "./components/FitVerseLogo.jsx";
 import AppShell from "./layout/AppShell.jsx";
 import HomeTab from "./pages/HomeTab.jsx";
 import NutritionHub from "./pages/NutritionHub.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import { FeatureFlagsProvider } from "./features/FeatureFlagsContext.jsx";
+import { HABITS_FEATURE_ENABLED } from "./features/featureCatalog.js";
 import { TabHeroBanner } from "./components/ImmersivePanel.jsx";
 import { THEME_IMAGES } from "./constants/themeImages.js";
 
@@ -135,12 +137,15 @@ function App() {
     const todayStr = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in local tz
     const safe = (p) => p.then((r) => r.data).catch(() => null);
 
-    const [gam, act, sessions, recovery] = await Promise.all([
-      safe(axios.get(`${apiBaseUrl}/api/habits/gamification`, cfg)),
+    const [act, sessions, recovery] = await Promise.all([
       safe(axios.get(`${apiBaseUrl}/api/activity/today`, cfg)),
       safe(axios.get(`${apiBaseUrl}/api/workouts/sessions`, { ...cfg, params: { limit: 20 } })),
       safe(axios.get(`${apiBaseUrl}/api/workouts/ai/recovery`, cfg)),
     ]);
+
+    const gam = HABITS_FEATURE_ENABLED
+      ? await safe(axios.get(`${apiBaseUrl}/api/habits/gamification`, cfg))
+      : null;
 
     const activity = act?.activity || null;
     const items = sessions?.items || [];
@@ -176,7 +181,7 @@ function App() {
         : null;
 
     setDailySnapshot({
-      streak: gam?.profile?.overallStreak ?? null,
+      streak: HABITS_FEATURE_ENABLED ? gam?.profile?.overallStreak ?? null : null,
       caloriesBurned: activity?.caloriesBurned ?? null,
       waterL:
         activity?.waterIntake?.totalMl != null
@@ -316,7 +321,9 @@ function App() {
   const fmt = (v) => (v == null || Number.isNaN(v) ? "—" : v);
   const proteinTarget = plans[0]?.totals?.protein ?? null;
   const dailyStats = [
-    { id: "streak", emoji: "🔥", value: fmt(dailySnapshot?.streak), unit: dailySnapshot?.streak != null ? "day" : "", label: "Streak", accent: "linear-gradient(135deg, #ff6b6b, #ff8e53)" },
+    ...(HABITS_FEATURE_ENABLED
+      ? [{ id: "streak", emoji: "🔥", value: fmt(dailySnapshot?.streak), unit: dailySnapshot?.streak != null ? "day" : "", label: "Streak", accent: "linear-gradient(135deg, #ff6b6b, #ff8e53)" }]
+      : []),
     { id: "calories", emoji: "💪", value: fmt(dailySnapshot?.caloriesBurned), unit: dailySnapshot?.caloriesBurned != null ? "kcal" : "", label: "Burned", accent: "linear-gradient(135deg, #f5576c, #f093fb)" },
     { id: "protein", emoji: "🥩", value: fmt(proteinTarget), unit: proteinTarget != null ? "g" : "", label: "Protein", accent: "linear-gradient(135deg, #fa709a, #fee140)" },
     { id: "water", emoji: "💧", value: fmt(dailySnapshot?.waterL), unit: dailySnapshot?.waterL != null ? "L" : "", label: "Water", accent: "linear-gradient(135deg, #4facfe, #00f2fe)" },
@@ -471,77 +478,103 @@ function App() {
   /* ══════════════ AUTH PAGES ══════════════ */
   return (
     <div className="auth-page">
-      <div className="auth-bg" />
-      <div className="auth-overlay" />
+      <div className="auth-bg-grid" aria-hidden="true" />
+      <div className="auth-glow auth-glow--1" />
+      <div className="auth-glow auth-glow--2" />
+
       <div className="auth-container">
+        {/* LEFT — Brand + Collage */}
         <div className="auth-hero-side">
-          <div className="auth-hero-content">
-            <button
-              type="button"
-              className="auth-brand-mark"
-              onClick={() => { setCurrentPage("landing"); setMessage(""); }}
-              style={{ background: "transparent", border: 0, padding: 0, cursor: "pointer", color: "inherit" }}
-            >
-              <svg viewBox="0 0 36 36" fill="none">
-                <circle cx="18" cy="18" r="17" fill="rgba(255,255,255,0.15)" />
-                <path d="M10 18h16M8 15.5h3v5H8zM25 15.5h3v5h-3zM5.5 16.5h3v3h-3zM27.5 16.5h3v3h-3z" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span>FitVerse AI</span>
-            </button>
-            <h1>Fuel your body,<br /><span>crush your goals.</span></h1>
-            <p>Personalized AI diet plans, built around your lifestyle and fitness targets.</p>
+          <div className="auth-hero-inner">
+            <FitVerseLogo
+              className="auth-hero-logo"
+              onNavigate={() => { setCurrentPage("landing"); setMessage(""); }}
+            />
+            <h1 className="auth-hero-headline">
+              Train smarter.<br />
+              <span>Live stronger.</span>
+            </h1>
+
+            <div className="auth-collage" aria-hidden="true">
+              <div className="auth-collage-card auth-collage-card--1">
+                <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=400&h=280&q=80" alt="" />
+              </div>
+              <div className="auth-collage-card auth-collage-card--2">
+                <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=280&h=340&q=80" alt="" />
+              </div>
+              <div className="auth-collage-card auth-collage-card--3">
+                <img src="https://images.unsplash.com/photo-1549060279-7e168fcee0c2?auto=format&fit=crop&w=280&h=220&q=80" alt="" />
+              </div>
+              <div className="auth-collage-badge auth-collage-badge--ai">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/></svg>
+                AI Coach
+              </div>
+              <div className="auth-collage-badge auth-collage-badge--streak">🔥 8-day streak</div>
+              <div className="auth-collage-badge auth-collage-badge--cal">💪 540 kcal</div>
+            </div>
+
+            <div className="auth-hero-features">
+              <span>✦ AI Workout Plans</span>
+              <span>✦ Nutrition Tracking</span>
+              <span>✦ Book Trainers</span>
+            </div>
           </div>
         </div>
 
+        {/* RIGHT — Form */}
         <div className="auth-form-side">
-          {currentPage === "register" ? (
-            <div className="auth-form-card">
-              <h2>Create Account</h2>
-              <p className="auth-form-sub">Join the fitness revolution</p>
+          <div className="auth-form-card">
+            <h2>{currentPage === "register" ? "Create Account" : "Log in to FitVerse AI"}</h2>
+            <p className="auth-form-sub">
+              {currentPage === "register"
+                ? "Join 1000+ fitness enthusiasts building better habits"
+                : "Your personalized dashboard awaits"}
+            </p>
+
+            {currentPage === "register" ? (
               <form onSubmit={handleRegister} className="auth-fields">
                 <div className="auth-input-wrap">
-                  <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><circle cx="12" cy="7" r="4" stroke="currentColor" strokeWidth="2" /></svg>
                   <input value={regForm.name} placeholder="Full name" type="text" onChange={(e) => updateRegForm("name", e.target.value)} required />
                 </div>
                 <div className="auth-input-wrap">
-                  <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><rect x="2" y="4" width="20" height="16" rx="3" stroke="currentColor" strokeWidth="2" /><path d="M22 7l-10 6L2 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
                   <input value={regForm.email} placeholder="Email address" type="email" onChange={(e) => updateRegForm("email", e.target.value)} required />
                 </div>
                 <div className="auth-input-wrap">
-                  <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" strokeWidth="2" /><path d="M7 11V7a5 5 0 0110 0v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
                   <input value={regForm.password} placeholder="New password" type="password" minLength={6} onChange={(e) => updateRegForm("password", e.target.value)} required />
                 </div>
                 <button type="submit" className="auth-submit-btn" disabled={loading}>{loading ? "Please wait..." : "Sign Up"}</button>
               </form>
-              {message && <p className="auth-message">{message}</p>}
-              <div className="auth-switch">
-                Already have an account?{" "}
-                <button type="button" onClick={() => { setCurrentPage("login"); setMessage(""); }}>Log in</button>
-              </div>
-            </div>
-          ) : (
-            <div className="auth-form-card">
-              <h2>Welcome Back</h2>
-              <p className="auth-form-sub">Log in to your fitness dashboard</p>
+            ) : (
               <form onSubmit={handleLogin} className="auth-fields">
                 <div className="auth-input-wrap">
-                  <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><rect x="2" y="4" width="20" height="16" rx="3" stroke="currentColor" strokeWidth="2" /><path d="M22 7l-10 6L2 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
                   <input value={form.email} placeholder="Email address" type="email" onChange={(e) => updateForm("email", e.target.value)} required />
                 </div>
                 <div className="auth-input-wrap">
-                  <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" strokeWidth="2" /><path d="M7 11V7a5 5 0 0110 0v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
                   <input value={form.password} placeholder="Password" type="password" minLength={6} onChange={(e) => updateForm("password", e.target.value)} required />
                 </div>
                 <button type="submit" className="auth-submit-btn" disabled={loading}>{loading ? "Please wait..." : "Log In"}</button>
               </form>
-              <button type="button" className="auth-forgot" onClick={() => setMessage("Password reset coming soon!")}>Forgot password?</button>
-              {message && <p className="auth-message">{message}</p>}
-              <div className="auth-switch">
-                Don't have an account?{" "}
-                <button type="button" onClick={() => { setCurrentPage("register"); setMessage(""); }}>Sign up</button>
-              </div>
-            </div>
-          )}
+            )}
+
+            {currentPage === "login" && (
+              <button type="button" className="auth-forgot" onClick={() => setMessage("Password reset coming soon!")}>Forgotten password?</button>
+            )}
+
+            {message && <p className="auth-message">{message}</p>}
+
+            <div className="auth-divider"><span>or</span></div>
+
+            {currentPage === "login" ? (
+              <button type="button" className="auth-alt-btn" onClick={() => { setCurrentPage("register"); setMessage(""); }}>Create new account</button>
+            ) : (
+              <button type="button" className="auth-alt-btn" onClick={() => { setCurrentPage("login"); setMessage(""); }}>Already have an account? Log in</button>
+            )}
+          </div>
+
+          <p className="auth-footer-brand">
+            <img src={`${process.env.PUBLIC_URL}/fitverse-ai-icon.png`} alt="" width="24" height="24" />
+            FitVerse AI — Powered by AI Fitness Intelligence
+          </p>
         </div>
       </div>
     </div>

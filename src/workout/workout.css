@@ -1150,6 +1150,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   display: block;
 }
 
@@ -1774,6 +1775,400 @@
   font-size: 1.1rem;
   line-height: 1;
 }
+
+/* ── Enhanced day editor (manual flow v2) ─────────── */
+
+.wk-de-day-progress {
+  margin: 0 0 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(168, 85, 247, 0.9);
+}
+
+.wk-de-add-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border: 1px dashed rgba(168, 85, 247, 0.45);
+  border-radius: 16px;
+  background: rgba(168, 85, 247, 0.06);
+  color: #c4b5fd;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 0.75rem;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.wk-de-add-btn:hover {
+  background: rgba(168, 85, 247, 0.12);
+  border-color: rgba(168, 85, 247, 0.7);
+}
+.wk-de-add-btn-icon {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(168, 85, 247, 0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; font-weight: 700; color: #a855f7;
+}
+
+.wk-de-duration {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 0.88rem; font-weight: 600; color: #fff;
+  margin-bottom: 0.75rem;
+}
+.wk-de-duration-icon { font-size: 1.1rem; }
+.wk-de-duration-detail {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.45);
+  font-weight: 500;
+}
+
+.wk-de-templates { margin-bottom: 1rem; }
+.wk-de-templates-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem; font-weight: 700; color: #fff;
+}
+.wk-de-templates-sub {
+  margin: 0 0 0.85rem;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+.wk-de-templates-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+}
+.wk-de-template-card {
+  display: flex; flex-direction: column;
+  text-align: left;
+  gap: 0.25rem;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  background: #1c1c1e;
+  color: #fff; cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.wk-de-template-card:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  transform: translateY(-2px);
+}
+.wk-de-template-emoji { font-size: 1.5rem; }
+.wk-de-template-label { font-size: 0.92rem; font-weight: 700; }
+.wk-de-template-desc {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.5);
+  font-weight: 400;
+}
+.wk-de-template-count {
+  margin-top: 0.15rem;
+  font-size: 0.68rem; font-weight: 700;
+  color: #a855f7;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.wk-de-templates-dismiss {
+  margin-top: 0.75rem;
+  width: 100%;
+  border: 0; background: transparent;
+  color: rgba(168, 85, 247, 0.85);
+  font-size: 0.85rem; font-weight: 600;
+  cursor: pointer; padding: 0.5rem;
+}
+
+.wk-de-exercise-list {
+  display: flex; flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
+.wk-de-superset-label {
+  display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.68rem; font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fbbf24;
+}
+
+.wk-de-exercise-card {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  background: #1c1c1e;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.wk-de-exercise-card.expanded {
+  border-color: rgba(168, 85, 247, 0.4);
+  box-shadow: 0 8px 28px rgba(168, 85, 247, 0.12);
+}
+.wk-de-exercise-card.in-superset {
+  border-left: 3px solid #fbbf24;
+}
+
+.wk-de-exercise-card-head {
+  display: flex; align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 0.9rem;
+  cursor: pointer;
+}
+.wk-de-exercise-index {
+  flex-shrink: 0;
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 800;
+  color: #fff;
+}
+.wk-de-exercise-card-info { flex: 1; min-width: 0; }
+.wk-de-exercise-card-name {
+  display: block;
+  font-size: 0.92rem; font-weight: 700; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.wk-de-exercise-card-meta {
+  display: block;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.45);
+  margin-top: 0.15rem;
+}
+.wk-de-exercise-remove {
+  width: 28px; height: 28px;
+  border: 0; border-radius: 50%;
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  cursor: pointer;
+  font-size: 1.1rem; line-height: 1;
+  flex-shrink: 0;
+}
+.wk-de-exercise-remove:hover { background: rgba(239, 68, 68, 0.3); }
+
+.wk-de-exercise-config {
+  padding: 0 0.9rem 0.85rem;
+  display: flex; flex-direction: column; gap: 0.65rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 0.65rem;
+}
+
+.wk-de-config-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.wk-de-mini-stepper {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.wk-de-mini-stepper-label {
+  display: block;
+  font-size: 0.6rem; font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+  margin-bottom: 0.3rem;
+  text-align: center;
+}
+.wk-de-mini-stepper-controls {
+  display: flex; align-items: center;
+  justify-content: center; gap: 0.35rem;
+}
+.wk-de-mini-stepper-controls button {
+  width: 28px; height: 28px;
+  border: 0; border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff; font-size: 1rem; line-height: 1;
+  cursor: pointer;
+}
+.wk-de-mini-stepper-controls button:active { transform: scale(0.94); }
+.wk-de-mini-stepper-val {
+  font-size: 1.1rem; font-weight: 800; color: #fff;
+  min-width: 28px; text-align: center;
+}
+
+.wk-de-config-actions {
+  display: flex; flex-wrap: wrap; gap: 0.4rem;
+}
+.wk-de-action-chip {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.72rem; font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.wk-de-action-chip:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+.wk-de-action-chip:disabled { opacity: 0.35; cursor: not-allowed; }
+.wk-de-action-chip.active {
+  background: rgba(251, 191, 36, 0.15);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fbbf24;
+}
+
+.wk-de-notes-field { display: block; }
+.wk-de-notes-input {
+  width: 100%; box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.15);
+  color: #fff; font: inherit; font-size: 0.82rem;
+  padding: 0.55rem 0.7rem; outline: none;
+}
+.wk-de-notes-input::placeholder { color: rgba(255, 255, 255, 0.3); }
+
+.wk-de-coverage {
+  margin-top: 0.5rem; margin-bottom: 0.5rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.wk-de-coverage-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.72rem; font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.45);
+}
+.wk-de-coverage-bars { display: flex; flex-direction: column; gap: 0.35rem; }
+.wk-de-coverage-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 24px;
+  align-items: center; gap: 0.5rem;
+}
+.wk-de-coverage-label {
+  font-size: 0.75rem; font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+}
+.wk-de-coverage-bar-track {
+  height: 6px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+.wk-de-coverage-bar-fill {
+  height: 100%; border-radius: inherit;
+  transition: width 0.3s ease;
+}
+.wk-de-coverage-count {
+  font-size: 0.72rem; font-weight: 700;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: right;
+}
+
+.wk-de-catalog-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.35rem; font-weight: 800;
+  color: #fff;
+}
+
+.wk-de-muscle-filter {
+  display: flex; flex-wrap: wrap; gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+.wk-de-muscle-chip {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.72rem; font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+.wk-de-muscle-chip:hover { background: rgba(255, 255, 255, 0.06); }
+.wk-de-muscle-chip.active {
+  background: rgba(168, 85, 247, 0.12);
+  border-color: rgba(168, 85, 247, 0.5);
+  color: #c4b5fd;
+}
+
+.wk-de-catalog-list {
+  display: flex; flex-direction: column; gap: 0.35rem;
+  max-height: 50vh; overflow-y: auto;
+  padding-right: 0.15rem;
+}
+.wk-de-catalog-item {
+  display: flex; align-items: center; gap: 0.65rem;
+  width: 100%; text-align: left;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  background: #1c1c1e;
+  color: #fff; cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+.wk-de-catalog-item:hover {
+  border-color: rgba(168, 85, 247, 0.4);
+  background: rgba(168, 85, 247, 0.06);
+}
+.wk-de-catalog-item-emoji {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.15rem; flex-shrink: 0;
+}
+.wk-de-catalog-item-info { flex: 1; min-width: 0; }
+.wk-de-catalog-item-name {
+  display: block;
+  font-size: 0.88rem; font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.wk-de-catalog-item-meta {
+  display: block;
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.4);
+  margin-top: 0.1rem;
+  text-transform: capitalize;
+}
+.wk-de-catalog-item-defaults {
+  font-size: 0.72rem; font-weight: 700;
+  color: rgba(255, 255, 255, 0.4);
+  flex-shrink: 0;
+}
+.wk-de-catalog-item-add {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(168, 85, 247, 0.15);
+  color: #a855f7;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.15rem; font-weight: 700;
+  flex-shrink: 0;
+}
+.wk-de-catalog-empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.9rem;
+}
+.wk-de-catalog-custom-btn {
+  margin-top: 0.75rem;
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  border-radius: 999px;
+  padding: 0.65rem 1rem;
+  background: rgba(168, 85, 247, 0.1);
+  color: #c4b5fd;
+  font-size: 0.88rem; font-weight: 600;
+  cursor: pointer;
+}
+.wk-de-catalog-custom-btn:hover { background: rgba(168, 85, 247, 0.2); }
 
 .wk-day-editor-footer {
   margin-top: auto;
@@ -2799,4 +3194,257 @@
 .wk-live-empty {
   text-align: center;
   color: rgba(255, 255, 255, 0.6);
+}
+
+/* ── Plan created confirmation ───────────────────── */
+
+.wk-plan-created-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+}
+
+.wk-plan-created-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: min(92vh, 820px);
+  overflow-y: auto;
+  background: linear-gradient(180deg, #1e1e22 0%, #121214 100%);
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  border-radius: 28px 28px 24px 24px;
+  padding: 1.75rem 1.35rem 1.5rem;
+  text-align: center;
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.55);
+  animation: wkSheetUp 0.28s ease;
+}
+
+.wk-plan-confirm-badge {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  color: #4ade80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wk-plan-created-eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(74, 222, 128, 0.9);
+}
+
+.wk-plan-created-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
+.wk-plan-created-subtitle {
+  margin: 0 0 1.15rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.wk-plan-created-warning {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: left;
+  color: #fcd34d;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+}
+
+.wk-plan-created-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.wk-plan-created-stat {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 0.75rem 0.35rem;
+}
+
+.wk-plan-created-stat strong {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.wk-plan-created-stat span {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.wk-plan-created-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.wk-plan-created-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.wk-plan-created-tag.ai {
+  background: rgba(168, 85, 247, 0.12);
+  border-color: rgba(168, 85, 247, 0.3);
+  color: #d4ff9e;
+}
+
+.wk-plan-created-recovery,
+.wk-plan-created-focus {
+  margin: 0 0 0.85rem;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.55);
+  text-align: left;
+}
+
+.wk-plan-created-schedule {
+  text-align: left;
+  margin-bottom: 1rem;
+}
+
+.wk-plan-created-schedule-title {
+  margin: 0 0 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.wk-plan-created-day-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.wk-plan-created-day {
+  padding: 0.85rem 0.9rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wk-plan-created-day-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.wk-plan-created-day-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #a855f7;
+  flex-shrink: 0;
+}
+
+.wk-plan-created-day-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #fff;
+  text-align: right;
+}
+
+.wk-plan-created-day-meta {
+  margin: 0 0 0.45rem;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.wk-plan-created-day-meta.ai {
+  color: rgba(168, 85, 247, 0.85);
+  font-style: italic;
+}
+
+.wk-plan-created-day-meta.muted {
+  font-style: italic;
+}
+
+.wk-plan-created-exercise-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.wk-plan-created-exercise-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.wk-plan-created-exercise-list li span {
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.wk-plan-created-more {
+  font-style: italic;
+  color: rgba(168, 85, 247, 0.85) !important;
+  justify-content: flex-start !important;
+}
+
+.wk-plan-created-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-top: 0.25rem;
 }

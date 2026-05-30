@@ -20,7 +20,7 @@ export const PageShell = ({
   title,
   subtitle,
   emoji = "⚡",
-  brand = "FitPod Studio",
+  brand = "FitVerse AI",
   brandGradient,
   onBack,
   onLogout,

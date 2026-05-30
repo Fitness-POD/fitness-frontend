@@ -1,3 +1,5 @@
+import { FOCUS_AREA_IMAGES } from "../constants/themeImages.js";
+
 export const PLAN_CREATION_METHODS = [
   {
     id: "guided",
@@ -61,50 +63,50 @@ export const FOCUS_AREA_OPTIONS = [
   {
     id: "full-body",
     label: "Full Body",
-    image:
-      "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=400&q=80",
+    image: FOCUS_AREA_IMAGES["full-body"],
+    imagePosition: "center 35%",
   },
   {
     id: "shoulders",
     label: "Shoulders",
-    image:
-      "https://images.unsplash.com/photo-1583454110551-21f2fff2e1b7?auto=format&fit=crop&w=400&q=80",
+    image: FOCUS_AREA_IMAGES.shoulders,
+    imagePosition: "center 25%",
   },
   {
     id: "arms",
     label: "Arms",
-    image:
-      "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=400&q=80",
+    image: FOCUS_AREA_IMAGES.arms,
+    imagePosition: "center 40%",
   },
   {
     id: "back",
     label: "Back",
-    image:
-      "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=400&q=80",
+    image: FOCUS_AREA_IMAGES.back,
+    imagePosition: "center 30%",
   },
   {
     id: "chest",
     label: "Chest",
-    image:
-      "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=400&q=80",
+    image: FOCUS_AREA_IMAGES.chest,
+    imagePosition: "center 45%",
   },
   {
     id: "abs",
     label: "Abs",
-    image:
-      "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=400&q=80",
+    image: FOCUS_AREA_IMAGES.abs,
+    imagePosition: "center 55%",
   },
   {
     id: "glutes",
     label: "Glutes",
-    image:
-      "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=400&q=80",
+    image: FOCUS_AREA_IMAGES.glutes,
+    imagePosition: "center 50%",
   },
   {
     id: "legs",
     label: "Legs",
-    image:
-      "https://images.unsplash.com/photo-1434682881908-b16d05ecd63f?auto=format&fit=crop&w=400&q=80",
+    image: FOCUS_AREA_IMAGES.legs,
+    imagePosition: "center 40%",
   },
 ];
 

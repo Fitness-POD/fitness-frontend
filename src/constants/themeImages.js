@@ -29,6 +29,26 @@ export const THEME_IMAGES = {
     "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1920&q=80",
 };
 
+/** Focus-area tiles in guided workout plan flow (400×400 crop, verified URLs). */
+export const FOCUS_AREA_IMAGES = {
+  "full-body":
+    "https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=400&h=400&q=80&crop=entropy",
+  shoulders:
+    "https://images.unsplash.com/photo-1704223523449-ca3925f89dcc?auto=format&fit=crop&w=400&h=400&q=80&crop=entropy",
+  arms:
+    "https://images.unsplash.com/photo-1674834727149-00812f907676?auto=format&fit=crop&w=400&h=400&q=80&crop=entropy",
+  back:
+    "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=400&h=400&q=80&crop=entropy",
+  chest:
+    "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=400&h=400&q=80&crop=entropy",
+  abs:
+    "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=400&h=400&q=80&crop=entropy",
+  glutes:
+    "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=400&h=400&q=80&crop=entropy",
+  legs:
+    "https://images.unsplash.com/photo-1549060279-7e168fcee0c2?auto=format&fit=crop&w=400&h=400&q=80&crop=entropy",
+};
+
 export const TAB_BACKGROUNDS = {
   home: THEME_IMAGES.gymHero,
   fitness: THEME_IMAGES.gymRack,
