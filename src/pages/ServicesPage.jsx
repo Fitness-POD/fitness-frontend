@@ -293,7 +293,7 @@ export const ServicesPage = ({ token, onBack, onLogout, embedded = false }) => {
           className={`cc-tab${activeTab === t.id ? " active" : ""}`}
           onClick={() => setActiveTab(t.id)}
         >
-          <Icon name={t.icon} />
+          <Icon name={t.icon} size={22} />
           <span>{t.label}</span>
         </button>
       ))}

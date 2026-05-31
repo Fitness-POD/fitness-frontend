@@ -32,7 +32,7 @@ export const PageShell = ({
   if (embedded) {
     return (
       <div className="cc-embedded">
-        {topNav && <nav className="cc-tabs cc-tabs-embedded">{topNav}</nav>}
+        {topNav && <nav className="cc-tabs cc-tabs-prominent cc-tabs-embedded">{topNav}</nav>}
         <div className="cc-main cc-main-embedded">{children}</div>
         {toast && (
           <div className={`cc-toast cc-toast-${toast.tone}`}>{toast.message}</div>
@@ -69,7 +69,7 @@ export const PageShell = ({
         <button className="cc-logout" onClick={onLogout}>Logout</button>
       </header>
 
-      {topNav && <nav className="cc-tabs">{topNav}</nav>}
+      {topNav && <nav className="cc-tabs cc-tabs-prominent">{topNav}</nav>}
 
       <main className="cc-main">{children}</main>
 

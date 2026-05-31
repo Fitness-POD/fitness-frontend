@@ -11,6 +11,7 @@ export const FEATURE_LABELS = {
   "tab.nutrition": "Nutrition",
   "tab.services": "Services",
   "tab.profile": "Profile",
+  "tab.chatbot": "AI Coach",
   "ai.fitbuddy": "FitBuddy AI",
   "fitness.tracker": "Wellness Tracker",
   "fitness.workout": "Workouts",
@@ -33,6 +34,7 @@ export const FEATURE_LABELS = {
 export const TAB_FEATURE_MAP = {
   home: "tab.home",
   fitness: "tab.fitness",
+  chatbot: "ai.fitbuddy",
   nutrition: "tab.nutrition",
   services: "tab.services",
   profile: "tab.profile",

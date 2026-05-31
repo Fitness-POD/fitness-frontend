@@ -67,32 +67,60 @@
 }
 .cc-logout:hover { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.35); color: #fff; }
 
-/* Tabs */
+/* Tabs — prominent primary navigation */
 .cc-tabs {
-  position: sticky; top: 0; z-index: 2;
-  display: flex; gap: 6px;
-  padding: 14px 32px;
-  background: rgba(7, 7, 13, 0.85);
+  position: sticky; top: 0; z-index: 8;
+  display: flex; gap: 10px;
+  padding: 16px 20px;
+  background: rgba(7, 7, 13, 0.92);
   backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(184, 255, 60, 0.1);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
+.cc-tabs::-webkit-scrollbar { display: none; }
+
 .cc-tab {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 10px 18px; border-radius: 999px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.06);
-  color: rgba(255,255,255,0.65);
-  font-weight: 500; font-size: 14px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  flex-shrink: 0;
+  min-height: 54px;
+  padding: 14px 26px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.05);
+  border: 2px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.72);
+  font-weight: 700; font-size: 15px;
+  letter-spacing: 0.02em;
   cursor: pointer; white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
 }
-.cc-tab:hover { color: #fff; background: rgba(255,255,255,0.08); }
-.cc-tab.active {
-  background: linear-gradient(135deg, rgba(168,85,247,0.25), rgba(34,211,238,0.2));
-  border-color: rgba(168, 85, 247, 0.4);
+.cc-tab svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.cc-tab:hover {
   color: #fff;
-  box-shadow: 0 4px 18px rgba(168, 85, 247, 0.25);
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.22);
+  transform: translateY(-1px);
+}
+.cc-tab.active {
+  background: linear-gradient(135deg, rgba(184, 255, 60, 0.22), rgba(34, 211, 238, 0.16));
+  border-color: rgba(184, 255, 60, 0.65);
+  color: #fff;
+  box-shadow:
+    0 0 0 1px rgba(184, 255, 60, 0.15),
+    0 10px 32px rgba(184, 255, 60, 0.22);
+  transform: translateY(-2px);
+}
+.cc-tab.active svg { stroke: #b8ff3c; }
+
+.cc-tabs-prominent {
+  padding: 18px 0 20px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(184, 255, 60, 0.14);
 }
 
 /* Main */
@@ -2018,28 +2046,36 @@
 .yoga-monetize-card strong { font-size: 14px; display: block; }
 .yoga-monetize-card p { margin: 2px 0 0; font-size: 12px; color: rgba(255,255,255,0.6); }
 
-/* Sub-tabs (inside yoga section) */
+/* Sub-tabs (inside yoga section) — match primary cc-tab styling */
 .yoga-subtabs {
-  display: flex; flex-wrap: wrap; gap: 8px;
-  padding: 8px; border-radius: 14px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.07);
+  display: flex; flex-wrap: wrap; gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
 }
 .yoga-subtab {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 14px; border-radius: 10px;
-  background: transparent;
-  border: 1px solid transparent;
-  color: rgba(255,255,255,0.65);
-  font-weight: 500; font-size: 13px; cursor: pointer;
-  transition: all 0.2s ease;
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 48px;
+  padding: 12px 22px; border-radius: 999px;
+  background: rgba(255,255,255,0.05);
+  border: 2px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.72);
+  font-weight: 700; font-size: 14px; cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.yoga-subtab:hover { color: #fff; background: rgba(255,255,255,0.05); }
-.yoga-subtab.active {
-  background: linear-gradient(135deg, rgba(168,85,247,0.25), rgba(6,182,212,0.22));
-  border-color: rgba(168,85,247,0.4);
+.yoga-subtab:hover {
   color: #fff;
-  box-shadow: 0 4px 16px rgba(168, 85, 247, 0.25);
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.22);
+  transform: translateY(-1px);
+}
+.yoga-subtab.active {
+  background: linear-gradient(135deg, rgba(184, 255, 60, 0.22), rgba(34, 211, 238, 0.16));
+  border-color: rgba(184, 255, 60, 0.65);
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(184, 255, 60, 0.2);
+  transform: translateY(-2px);
 }
 
 /* Yoga vs Meditation toggle */
@@ -2512,12 +2548,14 @@
 }
 
 .cc-tabs-embedded {
-  position: relative;
-  top: auto;
-  padding: 10px 0;
-  margin-bottom: 8px;
-  background: transparent;
-  border-bottom: none;
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  padding: 14px 0 18px;
+  margin-bottom: 10px;
+  background: rgba(7, 7, 13, 0.94);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(184, 255, 60, 0.12);
 }
 
 .cc-embedded {

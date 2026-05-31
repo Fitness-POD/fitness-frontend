@@ -54,5 +54,6 @@ export const TAB_BACKGROUNDS = {
   fitness: THEME_IMAGES.gymRack,
   nutrition: THEME_IMAGES.dietHero,
   services: THEME_IMAGES.yogaHero,
+  chatbot: THEME_IMAGES.gymWorkout,
   profile: THEME_IMAGES.wellness,
 };

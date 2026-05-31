@@ -16,27 +16,43 @@ import { filterByFeature } from "../features/featureCatalog.js";
 import "./commandCenter.css";
 
 const TABS = [
-  { id: "tracker", label: "Tracker", icon: "chart", feature: "fitness.tracker" },
   { id: "workout", label: "Workout", icon: "dumbbell", feature: "fitness.workout" },
   { id: "activity", label: "Activity", icon: "footprints", feature: "fitness.activity" },
+  { id: "tracker", label: "Tracker", icon: "chart", feature: "fitness.tracker" },
   { id: "habit", label: "Habits", icon: "check-circle", feature: "fitness.habits" },
 ];
 
-export const CommandCenter = ({ token, onBack, onLogout, embedded = false, autoStartWorkout, onAutoStartConsumed }) => {
+export const CommandCenter = ({ token, onBack, onLogout, embedded = false, initialTab, onInitialTabConsumed, autoStartWorkout, onAutoStartConsumed }) => {
   const { isEnabled } = useFeatureFlags();
   const visibleTabs = useMemo(
-    () => filterByFeature(TABS, isEnabled, "tracker"),
+    () => filterByFeature(TABS, isEnabled, "workout"),
     [isEnabled]
   );
-  const [activeTab, setActiveTab] = useState(visibleTabs[0]?.id || "tracker");
+  const [activeTab, setActiveTab] = useState(visibleTabs[0]?.id || "workout");
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
 
   useEffect(() => {
     if (!visibleTabs.some((t) => t.id === activeTab)) {
-      setActiveTab(visibleTabs[0]?.id || "tracker");
+      setActiveTab(visibleTabs[0]?.id || "workout");
     }
   }, [visibleTabs, activeTab]);
+
+  useEffect(() => {
+    if (!initialTab) return;
+    if (visibleTabs.some((t) => t.id === initialTab)) {
+      setActiveTab(initialTab);
+    }
+    onInitialTabConsumed?.();
+  }, [initialTab, visibleTabs, onInitialTabConsumed]);
+
+  useEffect(() => {
+    if (!autoStartWorkout) return;
+    if (visibleTabs.some((t) => t.id === "workout")) {
+      setActiveTab("workout");
+    }
+    onAutoStartConsumed?.();
+  }, [autoStartWorkout, visibleTabs, onAutoStartConsumed]);
 
   const client = useMemo(() => createApiClient(() => token), [token]);
   const apis = useMemo(
@@ -74,7 +90,7 @@ export const CommandCenter = ({ token, onBack, onLogout, embedded = false, autoS
                 <FitVerseLogo variant="icon" className="cc-brand-logo" />
                 <div>
                   <div className="cc-brand-name">Daily Fitness Command Center</div>
-                  <div className="cc-brand-sub">Tracker · Workouts · Activity</div>
+                  <div className="cc-brand-sub">Workouts · Activity · Tracker</div>
                 </div>
               </div>
             </div>
@@ -83,7 +99,7 @@ export const CommandCenter = ({ token, onBack, onLogout, embedded = false, autoS
         </>
       )}
 
-      <nav className={`cc-tabs${embedded ? " cc-tabs-embedded" : ""}`}>
+      <nav className={`cc-tabs cc-tabs-prominent${embedded ? " cc-tabs-embedded" : ""}`}>
         {visibleTabs.map((t) => (
           <button
             key={t.id}
@@ -91,7 +107,7 @@ export const CommandCenter = ({ token, onBack, onLogout, embedded = false, autoS
             className={`cc-tab${activeTab === t.id ? " active" : ""}`}
             onClick={() => setActiveTab(t.id)}
           >
-            <Icon name={t.icon} />
+            <Icon name={t.icon} size={22} />
             <span>{t.label}</span>
           </button>
         ))}
