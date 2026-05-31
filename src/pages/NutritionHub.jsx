@@ -8,12 +8,13 @@ import MyOrdersPage from "./MyOrdersPage.jsx";
 import { useFeatureFlags } from "../features/FeatureFlagsContext.jsx";
 import { FeatureGate } from "../features/FeatureGate.jsx";
 import { filterByFeature } from "../features/featureCatalog.js";
+import "../commandCenter/commandCenter.css";
 
 const SUB_TABS = [
-  { id: "diet", label: "Diet plans", feature: "nutrition.diet" },
-  { id: "tools", label: "Macros & analysis", feature: "nutrition.tools" },
-  { id: "order", label: "Order meals", feature: "nutrition.orders" },
-  { id: "orders", label: "My orders", feature: "nutrition.orders_history" },
+  { id: "diet", label: "Diet plans", icon: "🍽", feature: "nutrition.diet" },
+  { id: "tools", label: "Macros & analysis", icon: "📊", feature: "nutrition.tools" },
+  { id: "order", label: "Order meals", icon: "🛒", feature: "nutrition.orders" },
+  { id: "orders", label: "My orders", icon: "📦", feature: "nutrition.orders_history" },
 ];
 
 export default function NutritionHub({ token }) {
@@ -40,15 +41,16 @@ export default function NutritionHub({ token }) {
       />
 
       <div className="tab-immersive-body">
-        <nav className="nutrition-hub-tabs" aria-label="Nutrition sections">
+      <nav className="cc-tabs cc-tabs-prominent cc-tabs-embedded" aria-label="Nutrition sections">
           {visibleTabs.map((t) => (
             <button
               key={t.id}
               type="button"
-              className={`nutrition-hub-tab${subTab === t.id ? " active" : ""}`}
+              className={`cc-tab${subTab === t.id ? " active" : ""}`}
               onClick={() => setSubTab(t.id)}
             >
-              {t.label}
+              <span aria-hidden="true">{t.icon}</span>
+              <span>{t.label}</span>
             </button>
           ))}
         </nav>

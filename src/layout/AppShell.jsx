@@ -1,20 +1,78 @@
-import React from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import BottomNav from "../components/BottomNav.jsx";
+import FitVerseLogo from "../components/FitVerseLogo.jsx";
 import { TAB_BACKGROUNDS } from "../constants/themeImages.js";
-import { useFeatureFlags } from "../features/FeatureFlagsContext.jsx";
+import { Modal } from "../commandCenter/components/Primitives.jsx";
+import ProfilePage from "../pages/ProfilePage.jsx";
+
+const FITNESS_IDENTITY_LABELS = {
+  weight_loss: "Weight loss",
+  athlete: "Athlete",
+  muscle_building: "Muscle building",
+};
+
+const formatTier = (tier) => {
+  const normalized = String(tier || "free").trim();
+  if (!normalized) return "FitVerse";
+  return normalized.charAt(0).toUpperCase() + normalized.slice(1);
+};
+
+const getInitials = (name) =>
+  String(name || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("") || "FV";
+
+const getUserSubtitle = (user) => {
+  const tier = formatTier(user?.subscriptionTier);
+  const identity = FITNESS_IDENTITY_LABELS[user?.fitnessIdentity];
+  return identity ? `${tier} member · ${identity}` : `${tier} member`;
+};
 
 export default function AppShell({
   activeTab,
   onTabChange,
   onLogout,
-  onOpenChat,
+  user,
+  profileProps,
   hideNav = false,
   immersive = false,
   children,
 }) {
-  const { isEnabled } = useFeatureFlags();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const menuRef = useRef(null);
   const bgImage = TAB_BACKGROUNDS[activeTab] || TAB_BACKGROUNDS.home;
-  const showAiCoach = onOpenChat && isEnabled("ai.fitbuddy");
+  const displayName = useMemo(() => user?.name?.trim() || "FitVerse User", [user]);
+  const displaySubtitle = useMemo(() => getUserSubtitle(user), [user]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const handlePointerDown = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => document.removeEventListener("mousedown", handlePointerDown);
+  }, [menuOpen]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [activeTab]);
+
+  const handleOpenProfile = () => {
+    setProfileOpen(true);
+    setMenuOpen(false);
+  };
+
+  const handleProfileNavigate = (tab) => {
+    setProfileOpen(false);
+    onTabChange?.(tab);
+  };
 
   return (
     <div className={`app-shell${immersive ? " immersive" : ""}`}>
@@ -26,22 +84,63 @@ export default function AppShell({
 
       <header className="app-shell-header">
         <div className="app-shell-brand">
-          <span className="app-shell-brand-text">
-            Fit<span className="brand-lime">Pod</span>
-          </span>
+          <FitVerseLogo className="app-shell-logo" />
         </div>
         <div className="app-shell-actions">
-          {showAiCoach && (
-            <button type="button" className="app-shell-ai-btn" onClick={onOpenChat} aria-label="Open FitBuddy AI">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-                <path d="M12 3a9 9 0 00-9 9c0 4.1 2.6 7.6 6.3 9v2.7l3.2-1.8c.5.1 1 .1 1.5.1a9 9 0 000-18z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
-              </svg>
-              <span>AI Coach</span>
+          {user ? (
+            <div className="app-shell-user-menu" ref={menuRef}>
+              <button
+                type="button"
+                className={`app-shell-user-trigger${menuOpen ? " is-open" : ""}`}
+                onClick={() => setMenuOpen((open) => !open)}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+              >
+                <span className="app-shell-user-avatar" aria-hidden="true">
+                  {getInitials(displayName)}
+                </span>
+                <span className="app-shell-user-copy">
+                  <span className="app-shell-user-name">{displayName}</span>
+                  <span className="app-shell-user-role">{displaySubtitle}</span>
+                </span>
+                <svg
+                  className={`app-shell-user-chevron${menuOpen ? " is-open" : ""}`}
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M6 9l6 6 6-6"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+              {menuOpen && (
+                <div className="app-shell-user-dropdown" role="menu" aria-label="User menu">
+                  <button type="button" className="app-shell-user-option" onClick={handleOpenProfile} role="menuitem">
+                    My profile
+                  </button>
+                  <button
+                    type="button"
+                    className="app-shell-user-option danger"
+                    onClick={onLogout}
+                    role="menuitem"
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <button type="button" className="app-shell-logout" onClick={onLogout}>
+              Logout
             </button>
           )}
-          <button type="button" className="app-shell-logout" onClick={onLogout}>
-            Logout
-          </button>
         </div>
       </header>
 
@@ -52,6 +151,15 @@ export default function AppShell({
       {!hideNav && (
         <BottomNav activeTab={activeTab} onChange={onTabChange} />
       )}
+
+      <Modal open={profileOpen} onClose={() => setProfileOpen(false)} title="My profile" size="lg">
+        <ProfilePage
+          user={user}
+          inModal
+          onNavigateTab={handleProfileNavigate}
+          {...profileProps}
+        />
+      </Modal>
     </div>
   );
 }

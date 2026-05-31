@@ -1,5 +1,8 @@
 /** Feature keys — keep in sync with Fitness-Backend/src/config/featureFlags.js */
 
+/** Flip to `true` when Habits & gamification ships. */
+export const HABITS_FEATURE_ENABLED = false;
+
 export const SUBSCRIPTION_TIERS = ["free", "starter", "pro", "elite"];
 
 export const FEATURE_LABELS = {
@@ -8,6 +11,7 @@ export const FEATURE_LABELS = {
   "tab.nutrition": "Nutrition",
   "tab.services": "Services",
   "tab.profile": "Profile",
+  "tab.chatbot": "AI Coach",
   "ai.fitbuddy": "FitBuddy AI",
   "fitness.tracker": "Wellness Tracker",
   "fitness.workout": "Workouts",
@@ -30,14 +34,20 @@ export const FEATURE_LABELS = {
 export const TAB_FEATURE_MAP = {
   home: "tab.home",
   fitness: "tab.fitness",
+  chatbot: "ai.fitbuddy",
   nutrition: "tab.nutrition",
   services: "tab.services",
   profile: "tab.profile",
 };
 
 /** Default: all features on while flags load (avoids UI flash). */
-export const buildDefaultFeatures = () =>
-  Object.fromEntries(Object.keys(FEATURE_LABELS).map((key) => [key, true]));
+export const buildDefaultFeatures = () => {
+  const defaults = Object.fromEntries(Object.keys(FEATURE_LABELS).map((key) => [key, true]));
+  if (!HABITS_FEATURE_ENABLED) {
+    defaults["fitness.habits"] = false;
+  }
+  return defaults;
+};
 
 export const filterByFeature = (items, isEnabled, fallbackId) => {
   const enabled = items.filter((item) => !item.feature || isEnabled(item.feature));

@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import { createApiClient } from "../api/client.js";
 import { fitnessTalkApi } from "../api/fitnessTalk.js";
 import { Icon } from "../commandCenter/components/Primitives.jsx";
@@ -278,12 +277,18 @@ export default function WorkoutPlanFlow({
     }
   };
 
+  const startManualFlow = () => {
+    setForm((current) => ({ ...current, method: "manual" }));
+    setActiveDayIndex(0);
+    setScreen("manual-name");
+  };
+
   const handleMethodSelect = (methodId) => {
     setForm((current) => ({ ...current, method: methodId }));
     if (methodId === "guided") {
       setScreen("experience");
     } else if (methodId === "manual") {
-      setScreen("manual-confirm");
+      startManualFlow();
     }
   };
 
@@ -331,7 +336,7 @@ export default function WorkoutPlanFlow({
   const handleMethodNext = () => {
     if (!form.method) return;
     if (form.method === "manual") {
-      setScreen("manual-confirm");
+      startManualFlow();
       return;
     }
     setScreen("experience");
@@ -346,63 +351,6 @@ export default function WorkoutPlanFlow({
     event.preventDefault();
     setScreen("guided-days");
   };
-
-  if (screen === "manual-confirm") {
-    const confirmSheet = (
-      <div className="wk-plan-sheet-overlay" role="presentation">
-        <section
-          className="wk-plan-confirm-sheet"
-          role="dialog"
-          aria-labelledby="wk-manual-confirm-title"
-          aria-modal="true"
-        >
-          <button
-            type="button"
-            className="wk-plan-close wk-plan-close-sheet"
-            onClick={() => {
-              setForm((current) => ({ ...current, method: "" }));
-              setScreen("method");
-            }}
-            aria-label="Close"
-          >
-            ×
-          </button>
-          <h2 id="wk-manual-confirm-title" className="wk-plan-confirm-title">
-            Are you sure?
-          </h2>
-          <p className="wk-plan-confirm-desc">
-            Creating a plan manually means missing out on the power of our AI personalization.
-          </p>
-          <div className="wk-plan-confirm-actions">
-            <button
-              type="button"
-              className="wk-plan-cta-secondary"
-              onClick={() => setScreen("manual-name")}
-            >
-              Create Plan Manually
-            </button>
-            <button
-              type="button"
-              className="wk-plan-cta"
-              onClick={() => {
-                setForm((current) => ({ ...current, method: "guided" }));
-                setScreen("experience");
-              }}
-            >
-              <span>Generate with AI</span>
-              <span className="wk-plan-sparkle" aria-hidden="true">
-                <Icon name="sparkles" size={16} />
-              </span>
-            </button>
-          </div>
-        </section>
-      </div>
-    );
-
-    return typeof document !== "undefined"
-      ? createPortal(confirmSheet, document.body)
-      : confirmSheet;
-  }
 
   if (screen === "method") {
     return (
@@ -448,7 +396,7 @@ export default function WorkoutPlanFlow({
     const canContinue = form.planName.trim().length > 0;
     return (
       <section className="wk-plan-flow wk-plan-flow-question">
-        <TopBar onBack={() => setScreen("manual-confirm")} progress={SCREEN_PROGRESS["manual-name"]} />
+        <TopBar onBack={() => setScreen("method")} progress={SCREEN_PROGRESS["manual-name"]} />
         <h2 className="wk-plan-question-title">What do you want to name your plan?</h2>
         <div className="wk-plan-name-box">
           <input
@@ -556,10 +504,13 @@ export default function WorkoutPlanFlow({
   if (screen === "manual-day-editor" && currentTrainingDay) {
     return (
       <WorkoutDayEditor
+        key={currentTrainingDay.id}
         dayLabel={currentTrainingDay.label}
         workoutName={currentDaySession.workoutName}
         exercises={currentDaySession.exercises}
         progress={dayEditorProgress}
+        dayIndex={activeDayIndex}
+        totalDays={trainingDayList.length}
         isLastDay={activeDayIndex >= trainingDayList.length - 1}
         onBack={() => setScreen("manual-schedule")}
         onWorkoutNameChange={(workoutName) => updateCurrentDaySession({ workoutName })}
@@ -779,7 +730,13 @@ export default function WorkoutPlanFlow({
                 onClick={() => toggleFocusArea(area.id)}
               >
                 <span className="wk-plan-focus-img-wrap">
-                  <img src={area.image} alt="" className="wk-plan-focus-img" />
+                  <img
+                    src={area.image}
+                    alt={area.label}
+                    className="wk-plan-focus-img"
+                    loading="lazy"
+                    style={area.imagePosition ? { objectPosition: area.imagePosition } : undefined}
+                  />
                   {isSelected && (
                     <span className="wk-plan-focus-check" aria-hidden="true">
                       <Icon name="check" size={14} />

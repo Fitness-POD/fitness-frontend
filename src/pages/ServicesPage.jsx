@@ -8,6 +8,16 @@ import YogaSection from "./YogaSection.jsx";
 import { useFeatureFlags } from "../features/FeatureFlagsContext.jsx";
 import { FeatureGate } from "../features/FeatureGate.jsx";
 import { filterByFeature } from "../features/featureCatalog.js";
+import {
+  DEMO_BOOKING_MODELS,
+  DEMO_TRAINER_CATEGORIES,
+  PUNE_MARKETPLACE_STATS,
+  filterDemoTrainers,
+  getDemoTrainerById,
+  getDemoTrainerReviews,
+  isDemoTrainerId,
+  mergeTrainersWithDemo,
+} from "../data/demoTrainers.js";
 
 const TABS = [
   { id: "hire", label: "Hire Trainer", icon: "dumbbell", feature: "services.trainers" },
@@ -95,12 +105,13 @@ export const ServicesPage = ({ token, onBack, onLogout, embedded = false }) => {
   const loadMeta = useCallback(async () => {
     try {
       const data = await api.categories();
-      setCategories(data.categories || []);
-      setBookingModels(data.bookingModels || []);
-    } catch (e) {
-      notify(e.response?.data?.msg || "Could not load categories");
+      setCategories(data.categories?.length ? data.categories : DEMO_TRAINER_CATEGORIES);
+      setBookingModels(data.bookingModels?.length ? data.bookingModels : DEMO_BOOKING_MODELS);
+    } catch {
+      setCategories(DEMO_TRAINER_CATEGORIES);
+      setBookingModels(DEMO_BOOKING_MODELS);
     }
-  }, [api, notify]);
+  }, [api]);
 
   const loadTrainers = useCallback(async () => {
     if (inFlight.current) return;
@@ -112,28 +123,26 @@ export const ServicesPage = ({ token, onBack, onLogout, embedded = false }) => {
         if (v) params[k] = v;
       });
       const data = await api.listTrainers(params);
-      let list = data.trainers || [];
+      let list = mergeTrainersWithDemo(data.trainers || []);
 
-      if (!list.length && !seededRef.current) {
+      if (!data.trainers?.length && !seededRef.current) {
         seededRef.current = true;
         try {
           await api.seed(false);
           const retry = await api.listTrainers(params);
-          list = retry.trainers || [];
+          list = mergeTrainersWithDemo(retry.trainers || []);
         } catch {
-          // seeding requires a writable DB; ignore errors and show empty state.
+          // demo trainers still render when the API is unavailable.
         }
       }
-      setTrainers(list);
-    } catch (e) {
-      if (e.response?.status !== 429) {
-        notify(e.response?.data?.msg || "Failed to load trainers");
-      }
+      setTrainers(filterDemoTrainers(list, filters));
+    } catch {
+      setTrainers(filterDemoTrainers(mergeTrainersWithDemo([]), filters));
     } finally {
       setLoading(false);
       inFlight.current = false;
     }
-  }, [api, filters, notify]);
+  }, [api, filters]);
 
   const loadMyBookings = useCallback(async () => {
     setBookingsLoading(true);
@@ -175,6 +184,15 @@ export const ServicesPage = ({ token, onBack, onLogout, embedded = false }) => {
   }, [activeTab, loadTrainers, loadMyBookings]);
 
   const openTrainer = async (trainer) => {
+    if (isDemoTrainerId(trainer._id)) {
+      setSelectedTrainer({
+        trainer: getDemoTrainerById(trainer._id) || trainer,
+        reviews: getDemoTrainerReviews(trainer._id),
+        loading: false,
+      });
+      return;
+    }
+
     setSelectedTrainer({ trainer, reviews: [], loading: true });
     try {
       const data = await api.getTrainer(trainer._id);
@@ -215,6 +233,18 @@ export const ServicesPage = ({ token, onBack, onLogout, embedded = false }) => {
     }
     setBookingSubmitting(true);
     try {
+      if (isDemoTrainerId(bookingTarget._id)) {
+        const planLabel =
+          bookingModels.find((m) => m.id === bookingForm.bookingModel)?.label ||
+          bookingForm.bookingModel.replace(/_/g, " ");
+        notify(
+          `Demo booking saved for ${bookingTarget.name} (${planLabel}). We'll confirm shortly!`,
+          "success"
+        );
+        setBookingTarget(null);
+        return;
+      }
+
       const result = await api.book(bookingTarget._id, bookingForm);
       notify(
         `Booked ${result.trainerName} (${result.planLabel}). We'll be in touch!`,
@@ -263,7 +293,7 @@ export const ServicesPage = ({ token, onBack, onLogout, embedded = false }) => {
           className={`cc-tab${activeTab === t.id ? " active" : ""}`}
           onClick={() => setActiveTab(t.id)}
         >
-          <Icon name={t.icon} />
+          <Icon name={t.icon} size={22} />
           <span>{t.label}</span>
         </button>
       ))}
@@ -287,13 +317,42 @@ export const ServicesPage = ({ token, onBack, onLogout, embedded = false }) => {
         <>
           <div className="svc-hero">
             <div>
-              <h2>Find your perfect coach</h2>
-              <p>Vetted trainers across strength, fat loss, bodybuilding, and online coaching.</p>
+              <h2>Find your perfect coach in Pune</h2>
+              <p>
+                Vetted trainers across Koregaon Park, Baner, Hinjawadi & more — AI-matched to your
+                FitVerse AI goals, recovery data, and diet plan.
+              </p>
             </div>
             <div className="svc-hero-meta">
               <Pill tone="gold">
                 <Icon name="sparkles" size={14} /> {trainers.length} active coaches
               </Pill>
+              <Pill tone="success">
+                <Icon name="shield" size={14} /> FitVerse AI Verified
+              </Pill>
+            </div>
+          </div>
+
+          <div className="svc-marketplace-stats">
+            <div className="svc-marketplace-stat">
+              <span className="svc-marketplace-value">{PUNE_MARKETPLACE_STATS.activeCoaches}+</span>
+              <span className="svc-marketplace-label">Pune coaches</span>
+            </div>
+            <div className="svc-marketplace-stat">
+              <span className="svc-marketplace-value">{PUNE_MARKETPLACE_STATS.avgRating}</span>
+              <span className="svc-marketplace-label">Avg rating</span>
+            </div>
+            <div className="svc-marketplace-stat">
+              <span className="svc-marketplace-value">{PUNE_MARKETPLACE_STATS.clientRetention}%</span>
+              <span className="svc-marketplace-label">Client retention</span>
+            </div>
+            <div className="svc-marketplace-stat">
+              <span className="svc-marketplace-value">{PUNE_MARKETPLACE_STATS.transformations.toLocaleString("en-IN")}+</span>
+              <span className="svc-marketplace-label">Transformations</span>
+            </div>
+            <div className="svc-marketplace-stat highlight">
+              <span className="svc-marketplace-value">{PUNE_MARKETPLACE_STATS.aiMatchAccuracy}%</span>
+              <span className="svc-marketplace-label">AI coach match accuracy</span>
             </div>
           </div>
 
@@ -508,9 +567,28 @@ const TrainerCard = ({ trainer, onOpen, onBook }) => (
         {(trainer.categoryLabels || []).slice(0, 3).map((label) => (
           <span key={label} className="svc-tag">{label}</span>
         ))}
+        {trainer.verifiedByFitVerse && <span className="svc-tag svc-tag-verified">FitVerse AI Verified</span>}
         {trainer.isOnline && <span className="svc-tag svc-tag-online">Online</span>}
         {trainer.isInPerson && <span className="svc-tag svc-tag-inperson">In person</span>}
       </div>
+      {trainer.aiMatchScore != null && (
+        <div className="svc-trainer-innovation">
+          <span className="svc-ai-match">
+            <Icon name="sparkles" size={12} /> {trainer.aiMatchScore}% AI match
+          </span>
+          {trainer.retentionRate != null && (
+            <span className="svc-retention">{trainer.retentionRate}% retention</span>
+          )}
+          {trainer.responseTimeMins != null && (
+            <span className="svc-response">~{trainer.responseTimeMins}m reply</span>
+          )}
+        </div>
+      )}
+      {(trainer.localities || []).length > 0 && (
+        <p className="svc-localities">
+          <Icon name="shield" size={12} /> {(trainer.localities || []).slice(0, 2).join(" · ")}
+        </p>
+      )}
       <div className="svc-trainer-foot">
         <div>
           <span className="svc-price-label">Starts from</span>
@@ -598,6 +676,13 @@ const TrainerProfile = ({ data, onBook }) => {
 
       <div className="cc-grid-4 svc-profile-stats">
         <StatCard
+          icon={<Icon name="sparkles" />}
+          label="AI match"
+          value={trainer.aiMatchScore ?? "—"}
+          unit={trainer.aiMatchScore != null ? "%" : ""}
+          accent="linear-gradient(135deg, #6366f1, #ec4899)"
+        />
+        <StatCard
           icon={<Icon name="trophy" />}
           label="Rating"
           value={trainer.rating?.toFixed(1) || "—"}
@@ -605,25 +690,34 @@ const TrainerProfile = ({ data, onBook }) => {
           accent="linear-gradient(135deg, #facc15, #f97316)"
         />
         <StatCard
-          icon={<Icon name="award" />}
-          label="Reviews"
-          value={trainer.reviewCount || 0}
-          accent="linear-gradient(135deg, #6366f1, #a855f7)"
+          icon={<Icon name="check-circle" />}
+          label="Retention"
+          value={trainer.retentionRate ?? "—"}
+          unit={trainer.retentionRate != null ? "%" : ""}
+          accent="linear-gradient(135deg, #22c55e, #06b6d4)"
         />
         <StatCard
           icon={<Icon name="zap" />}
-          label="Experience"
-          value={trainer.yearsOfExperience}
-          unit="yrs"
+          label="Success rate"
+          value={trainer.successRate ?? "—"}
+          unit={trainer.successRate != null ? "%" : ""}
           accent="linear-gradient(135deg, #ef4444, #f97316)"
         />
-        <StatCard
-          icon={<Icon name="check-circle" />}
-          label="Clients coached"
-          value={trainer.clientsCoached}
-          accent="linear-gradient(135deg, #22c55e, #06b6d4)"
-        />
       </div>
+
+      {(trainer.localities?.length > 0 || trainer.languages?.length > 0) && (
+        <div className="svc-profile-meta-row">
+          {trainer.localities?.length > 0 && (
+            <Pill tone="neutral">
+              <Icon name="shield" size={12} /> Serves: {trainer.localities.join(", ")}
+            </Pill>
+          )}
+          {trainer.languages?.length > 0 && (
+            <Pill tone="neutral">{trainer.languages.join(" · ")}</Pill>
+          )}
+          {trainer.verifiedByFitVerse && <Pill tone="success">FitVerse AI Verified</Pill>}
+        </div>
+      )}
 
       {trainer.bio && (
         <Section title="About">
